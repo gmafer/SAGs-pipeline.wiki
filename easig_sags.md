@@ -51,9 +51,11 @@ Check general taxonomy using 18S-V4 fragments (mTags).
 Run scripts for all and from >1000bp contigs.
 
 3.1-quast_busco_tiara.sh
+
 3.2-quast_busco_tiara_min1000bp.sh
 
 Create reports, in this case just run it interactively as follows (using 'bash' command). Inside the scripts there are some R commands to reformat tiara report.
 
 bash 3.3-report_quast_busco_tiara.sh
+
 bash 3.4-report_quast_busco_tiara_min1000bp.sh
