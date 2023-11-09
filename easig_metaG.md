@@ -94,6 +94,8 @@ seqkit stats \
 
 ### Concatenate
 
+0.5-concatenate.sh
+
 ```
 #!/bin/sh
 
