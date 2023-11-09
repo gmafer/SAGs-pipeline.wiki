@@ -297,7 +297,9 @@ ${MAKE_OTU_TABLE} \
 
 Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.txt
 
-### Process OTU table.
+### Process OTU table
+
+R code (could 100% be better optimized).
 
 ```
 ---
@@ -307,11 +309,11 @@ date: "29 Jul 2022"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-```
 
-```{r message=FALSE, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+
+
 library(tidyverse)
 library(reshape2)
 library(readr)
@@ -320,9 +322,7 @@ library(readxl)
 library(dplyr)
 
 getwd()
-```
 
-```{r}
 seq_easig_sags_A105_otuTable <- read_delim("seq2_easig_sags_A105_otuTable.txt", 
                                            "\t", escape_double = FALSE, trim_ws = TRUE)
 
@@ -357,9 +357,9 @@ bsort <- base[with(base, order(sample,-mtags)),]
 #head(bsort)
 
 #write.csv(bsort, "bsort2_og.csv")
-```
 
-```{r}
+
+
 ## 3 LISTS ##
 
 # CHARACTER LIST
@@ -399,9 +399,7 @@ for (x in bsort$sample){
   l2[[x]] <- g
   
 }
-```
 
-```{r}
 ###################
 # NEW CLEAN TABLE #
 ###################
@@ -508,13 +506,6 @@ colnames(newdf2) <- c("sample", "mtags", "main_group", "total_group", "purity(%)
 
 
 #write_csv(newdf2, "seq2_table_clean_v2.csv")
-```
-
-```{r}
-
-```
-
-```{r}
 
 ```
 
