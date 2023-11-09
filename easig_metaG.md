@@ -426,3 +426,38 @@ base$`%-euk` <- round(100* tiara$eukarya / base$`all tiara`, 1)
 
 write_tsv(base, sprintf("%sqbt_illumina_summary.tsv", DATA_DIR))
 ```
+
+# PACBIO pipeline
+
+## Cutadapt
+
+cutadapt.sh
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=cutadapt
+#SBATCH --cpus-per-task=24
+#SBATCH --ntasks-per-node=1
+#SBATCH --mem=50G
+#SBATCH --output=data/logs/cutadapt_%A_%a.out
+#SBATCH --error=data/logs/cutadapt_%A_%a.err
+#SBATCH --array=1-3%3
+
+SAMPLE=$(cat data/clean/samples_file.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+module load cutadapt
+
+source activate cutadapt
+
+cutadapt \
+ -g AAGCAGTGGTATCAACGCAGAGTACT \
+ -o data/clean/cutadapt/${SAMPLE}_ccs_cutadapt_5.fasta \
+ data/clean/${SAMPLE}/${SAMPLE}*_ccs0P.fasta
+
+cutadapt \
+ -a AGTACTCTGCGTTGATACCACTGCTT \
+ -o data/clean/cutadapt/${SAMPLE}_ccs_cutadapt_5_3_try1.fasta \
+ data/clean/cutadapt/${SAMPLE}_ccs_cutadapt_5.fasta
+```
