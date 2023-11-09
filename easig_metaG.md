@@ -1,1 +1,2 @@
-easig_metaG pipeline...
+#ILLUMINA PIPELINE
+
