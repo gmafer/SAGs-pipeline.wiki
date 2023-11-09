@@ -694,7 +694,7 @@ Run it interactively as follows:
 bash 3.3-report_quast_busco_tiara_updated.sh
 ```  
 
-## R script to summarize all QUAST, BUSCO & Tiara reports.
+## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
 
 ```
 ### Load libraries
