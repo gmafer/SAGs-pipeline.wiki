@@ -295,7 +295,8 @@ ${MAKE_OTU_TABLE} \
   ${OUT_MAP}/${OUT_NAME}.uc
 ```
 
-Result: data/clean/mtags/easig_sags_A105_mtags.fasta
+Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.txt
+
 
 ## 2. DNA Assembly
 
