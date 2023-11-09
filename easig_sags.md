@@ -5,7 +5,6 @@
 ### Check general statistics of raw files
 
 0.1-seqkit.sh
-
 `#!/bin/sh
 
 #SBATCH --account=emm2
