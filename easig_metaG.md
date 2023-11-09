@@ -1,4 +1,4 @@
-# ILLUMINA PIPELINE
+# Illumina pipeline
 
 ## 0. Preprocessing
 
