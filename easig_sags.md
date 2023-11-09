@@ -809,3 +809,161 @@ base$`%-euk` <- round(100* tiara$eukarya / base$`all tiara`, 1)
 write_tsv(base, sprintf("%sQBT_summary.tsv", DATA_DIR))
 
 ```
+
+# Bacteria removal using Tiara
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=grep_remove_scaff
+#SBATCH --cpus-per-task=24
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=seq1/data/logs/grep_remove_scaff%A_%a.out
+#SBATCH --error=seq1/data/logs/grep_remove_scaff%A_%a.err
+#SBATCH --array=1-128%16
+
+#================================================
+DATA_DIR='seq1/data/clean/assembly'
+SAMPLE=$(cat seq1/data/clean/samples.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+grep bacteria seq1/data/clean/quast_busco_tiara/tiara/${SAMPLE} | awk '{print $1}' > seq1/data/clean/all_scaff_toremove/${SAMPLE}_all_scaff.txt
+grep archaea seq1/data/clean/quast_busco_tiara/tiara/${SAMPLE} | awk '{print $1}' >> seq1/data/clean/all_scaff_toremove/${SAMPLE}_all_scaff.txt
+
+module load seqkit
+seqkit grep \
+ -v ${DATA_DIR}/${SAMPLE}/scaffolds.fasta \
+ -f seq1/data/clean/all_scaff_toremove/${SAMPLE}_all_scaff.txt > ${DATA_DIR}/${SAMPLE}/scaffolds_mod.fasta
+
+#SAMPLE=$(ls ${DATA_DIR} | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+#awk 'BEGIN{while((getline<"seq1/data/clean/all_toremove/${SAMPLE}_all.txt")>0)l[">"$1]=1}/^>/{f=!l[$1]}f' ${DATA_DIR}/${SAMPLE}/contigs.fasta > ${DATA_DIR}/${SAMPLE}/contigs_mod.fasta
+```
+
+# Functional Annotation
+
+## Augustus & eggNOG
+
+03_Augustus_prediction_DLE.slurm
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=aug
+#SBATCH --cpus-per-task=18
+#SBATCH --mem=100G
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=data/logs/aug_%A_%a.out
+#SBATCH --error=data/logs/aug_%A_%a.err 
+#SBATCH --array=1-239%10
+
+#================================================	
+
+##########VARIABLES#########
+
+SAMPLE=$(cat data/clean/samples_file_239_sorted.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+ASS_DIR=../assembly/
+BUS_DIR=../all/data/clean/qbt/busco/
+
+RES_DIR=/data/clean/augustus_results/
+
+mkdir -p RES_DIR
+
+# Load modules
+
+module load blast/2.7.1
+
+# Parameters
+		
+NUM_THREADS=18
+
+###########SCRIPT###########
+
+#cd ${DATA_DIR}
+
+#Runing Augustus
+
+#export PATH=$PATH:/mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/bin
+#export PATH=$PATH:/mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/scripts/
+#export AUGUSTUS_CONFIG_PATH=seq1/data/clean/augustus/config/
+#export AUGUSTUS_CONFIG_PATH=/mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/config/
+
+export AUGUSTUS_CONFIG_PATH=/mnt/lustre/repos/bio/projects/MassanaLab/easig_sags/seq2/data/clean/augustus/config
+export PATH=$PATH:/mnt/lustre/repos/bio/projects/MassanaLab/easig_sags/seq2/data/clean/augustus/bin
+export PATH=$PATH:/mnt/lustre/repos/bio/projects/MassanaLab/easig_sags/seq2/data/clean/augustus/scripts
+
+
+export PATH=$PATH:/mnt/lustre/repos/bio/projects/MassanaLab/Programs/scipio/
+
+
+#Runing Augustus
+module load perl
+
+##Preparing training files
+
+mkdir -p ${RES_DIR}/${SAMPLE}
+
+cd ${RES_DIR}/${SAMPLE}
+
+cat ${BUS_DIR}/run_${SAMPLE}/single_copy_busco_sequences/*.faa | sed "s/\:.*asta\:/_/g" > ${SAMPLE}_busco.fasta
+
+perl /mnt/lustre/repos/bio/projects/MassanaLab/Programs/scipio/scipio.pl ${ASS_DIR}/${SAMPLE}/scaffolds.fasta ${SAMPLE}_busco.fasta > ${SAMPLE}_scipiout
+
+cat ${RES_DIR}/${SAMPLE}/${SAMPLE}_scipiout | perl /mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/scripts/yaml2gff.1.4.pl --filterstatus=\"incomplete\"> ${SAMPLE}_yamlout.gff
+
+perl /mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/scripts/scipiogff2gff.pl --in=${RES_DIR}/${SAMPLE}/${SAMPLE}_yamlout.gff --out=${SAMPLE}_traingenes.gff
+
+##generating training file
+
+perl /mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/scripts/autoAug_DLEEE2.pl --species=${SAMPLE} --genome=${ASS_DIR}/${SAMPLE}/scaffolds.fasta --trainingset=${SAMPLE}_traingenes.gff
+
+##runing Augustus
+/mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/bin/augustus --species=${SAMPLE} ${ASS_DIR}/${SAMPLE}/scaffolds.fasta > ${SAMPLE}_augustus.gff
+
+##Generating protein and transcript sequences from gff file
+perl /mnt/lustre/repos/bio/projects/MassanaLab/Programs/augustus/scripts/getAnnoFasta.pl ${RES_DIR}/${SAMPLE}/${SAMPLE}_augustus.gff --seqfile=${ASS_DIR}/${SAMPLE}/scaffolds.fasta  --chop_cds
+
+##Parsing sequences and adding Species name on each transcript and protein
+
+cat ${SAMPLE}_augustus.codingseq | sed "s/>/>${SAMPLE}_/g" > ${SAMPLE}_cdna.fna
+
+cat ${SAMPLE}_augustus.aa | sed "s/>/>${SAMPLE}_/g" > ${SAMPLE}_prot.faa
+
+#cd ../	
+
+```
+
+09_eggnog.slurm
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=eggnog
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=80G
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=seq1/data/logs/egg_%A_%a.out
+#SBATCH --error=seq1/data/logs/egg_%A_%a.err
+#SBATCH --array=1-69%5
+
+#================================================
+
+##########VARIABLES#########
+
+SAMPLE=$(cat seq1/data/clean/keep.txt  | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+DATA_SAG=/mnt/lustre/repos/bio/projects/MassanaLab/easig_sags/seq1/data/clean/results/
+
+#hay que definir un DATA_OUT, crear una carpeta especifica para output de eggnog (o meterlo en results)
+
+DATA_OUT=/mnt/lustre/repos/bio/projects/MassanaLab/easig_sags/seq1/data/clean/eggnog_output/
+
+cd ${DATA_OUT}
+
+module load eggnog-mapper
+source activate eggnog-mapper
+
+emapper.py -i ${DATA_SAG}/${SAMPLE}/${SAMPLE}*.faa -o ${DATA_SAG}/${SAMPLE}/${SAMPLE}_eggnog --cpu 8
+```
