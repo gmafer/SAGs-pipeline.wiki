@@ -509,12 +509,6 @@ colnames(newdf2) <- c("sample", "mtags", "main_group", "total_group", "purity(%)
 
 ```
 
-
-
-
-
-```
-
 ## 2. DNA Assembly
 
 ### Assemble with SPAdes
@@ -566,3 +560,136 @@ spades.py \
  -k 21,33,55,77,99 \
  -o ${OUT_DIR}
 ```
+
+Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
+
+## Post-Assembly Statistics: Quast, BUSCO & Tiara
+
+3.1-quast_busco_tiara_updated.sh (there might be some error due to the update).
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=qbt
+#SBATCH --cpus-per-task=6
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=seq1/data/logs/quastbusco_%A_%a.out
+#SBATCH --error=seq1/data/logs/quastbusco_%A_%a.err
+#SBATCH --array=1-128%16
+
+#================================================
+
+##########VARIABLES#########
+
+# Path to files
+
+DATA_DIR='seq1/data/clean/'
+SAMPLE=$(ls ${DATA_DIR} | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+BUSCO_db=/mnt/lustre/scratch/eukaryota_odb10/
+
+NUM_THREADS=24
+
+mkdir -p ${DATA_DIR}/qbt
+
+mkdir -p ${DATA_DIR}/qbt/quast/
+mkdir -p ${DATA_DIR}/qbt/busco/
+mkdir -p ${DATA_DIR}/qbt/tiara/
+
+#QUAST
+
+module load quast
+
+quast.py \
+ --contig-thresholds 0,1000,3000,5000 \
+ -o ${DATA_DIR}/qbt/quast/${SAMPLE} \
+ -t ${NUM_THREADS} \
+ ${DATA_DIR}/assembly/${SAMPLE}/scaffolds.fasta
+
+
+#BUSCO
+
+module load busco/5.4.6
+conda activate busco-5.4.6
+
+cd ${DATA_DIR}/qbt/busco/
+
+export AUGUSTUS_CONFIG_PATH="../../config/" # find config file in easig_sags/xabi_sags/all/data/clean/config/
+
+busco \
+ --in ../../assembly/${SAMPLE}/scaffolds.fasta \
+ -o ${SAMPLE} \
+ -l ${BUSCO_db} \
+ -m geno
+
+cd ../../../../
+
+#TIARA
+
+module load tiara
+
+tiara \
+ -i ${DATA_DIR}/assembly/${SAMPLE}/scaffolds.fasta \
+ -o ${DATA_DIR}/qbt/tiara/${SAMPLE}
+```
+    
+3.3-report_quast_busco_tiara_updated.sh (there might be some error due to the update).
+
+```
+#!/bin/sh
+
+mkdir -p data/clean/qbt/all_reports
+
+####
+
+DATA_DIR=data/clean/qbt/busco/
+OUT_FILE=data/clean/qbt/all_reports/busco_report.txt
+
+HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'GC' | head -1)
+HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/short_summary_*txt | grep -v '^#' | sed '/^$/d' | grep -v '%' | perl -pe 's/.*\d+\s+//' | tr '\n' '\t')
+
+echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
+ 
+for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
+do
+  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/short_summary_*txt | \
+  grep -v '^#' | perl -pe 's/^\n//' | awk '{print $1}' | tr '\n' '\t')
+  echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
+done
+
+
+####
+
+DATA_DIR=data/clean/qbt/tiara/
+OUT_FILE=data/clean/qbt/all_reports/tiara_report.txt
+
+for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
+do
+  cat ${DATA_DIR}/log_${SAMPLE} | \
+  grep -e 'archaea' -e 'bacteria' -e 'eukarya' -e 'organelle' -e 'unknown' | \
+  awk -v var=${SAMPLE} '{print var$0}' OFS='\t' \
+  >> ${OUT_FILE}
+done
+
+####
+
+DATA_DIR=data/clean/qbt/quast/
+OUT_FILE=data/clean/qbt/all_reports/quast_report.txt
+
+HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'GC' | head -1)
+HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/transposed_report.tsv | head -1)
+
+echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
+
+for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
+do
+  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/transposed_report.tsv | tail -1)
+  echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
+done
+```
+Run it interactively as follows: 
+
+```
+bash 3.3-report_quast_busco_tiara.sh
+```  
