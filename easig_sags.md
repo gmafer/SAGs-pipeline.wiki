@@ -5,7 +5,9 @@
 ### Check general statistics of raw files
 
 0.1-seqkit.sh
-`#!/bin/sh
+
+`
+#!/bin/sh
 
 #SBATCH --account=emm2
 #SBATCH --job-name=seqkit
@@ -29,7 +31,8 @@ seqkit stats \
 
 0.2-trimgalore.sh
 
-`#!/bin/sh
+`
+#!/bin/sh
 
 #SBATCH --account=emm2
 #SBATCH --job-name=trimgalore
@@ -62,13 +65,15 @@ THREADS=6
 
 /mnt/lustre/repos/bio/projects/MassanaLab/Programs/TrimGalore-0.6.6/trim_galore  \
   --paired ${DATA_PATH}/${SAMPLE}.R1.fastq.gz ${DATA_PATH}/${SAMPLE}.R2.fastq.gz -o ${OUT_DIR} \
-  --length 75`
+  --length 75
+`
 
 ### Check general statistics for clean files
 
 0.3-seqkit_stats_clean.sh
 
-`#!/bin/sh
+`
+#!/bin/sh
 
 #SBATCH --account=emm2
 #SBATCH --job-name=seqkit
@@ -85,7 +90,8 @@ module load seqkit
 
 seqkit stats \
   ${DATA} \
-  -j ${THREADS} > ${OUT}`
+  -j ${THREADS} > ${OUT}
+`
 
 ## 1. mTags pipeline
 
