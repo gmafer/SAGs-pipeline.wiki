@@ -1,3 +1,11 @@
+# SAGs pipeline
+
+## 0. Preprocessing
+
+### Check general statistics of raw files
+
+    0.1-seqkit_stats.sh
+
 ```
 #!/bin/sh
 
