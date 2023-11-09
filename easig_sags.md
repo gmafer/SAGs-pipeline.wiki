@@ -100,6 +100,8 @@ Check general taxonomy using 18S-V4 fragments (mTags).
 
 1.1-extraction_blast.sh
 
+Performs a basic BLAST in order to know what are the sequences we have. Also generates mTAGS, which show the specific sequence of the hits.
+
 ```
 #!/bin/sh
 
@@ -217,9 +219,18 @@ rm ${FASTA_OUT_DIR}/${SAMPLE}.nolabel.fna
 echo "SUMMARY SAMPLE ${SAMPLE}; Initial seqs: $seqs_original; Fasta seqs: $seqs_fasta; mTags retrieved: $mtags_fna_label"
 ```
 
+Result: 
+-data/clean/extraction_blast/* 
+*.hits = “identification code” of the hits
+*.blast = “identification code” + specie_group_supergroup + data
+
+-data/clean/mtags/*.mtags.fna = “id code” with its entire sequence
+
 ### Classify them
 
 1.2-mtags_classification.sh
+
+Generates OTU table. Some additional R scripts are needed in order to clean and sort the table so it becomes more readable and has a better format for later analyses. 
 
 ```
 #!/bin/sh
@@ -284,11 +295,15 @@ ${MAKE_OTU_TABLE} \
   ${OUT_MAP}/${OUT_NAME}.uc
 ```
 
+Result: data/clean/mtags/easig_sags_A105_mtags.fasta
+
 ## 2. DNA Assembly
 
 ### Assemble with SPAdes
 
 2-spades_assembly.sh
+
+Unify forward and reverse sequences in order to obtain the whole genome.
 
 ```
 #!/bin/sh
