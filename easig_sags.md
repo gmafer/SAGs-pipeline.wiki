@@ -92,3 +92,194 @@ seqkit stats \
   ${DATA} \
   -j ${THREADS} > ${OUT}
 ```
+## 1. mTags pipeline
+
+Check general taxonomy using 18S-V4 fragments (mTags).
+
+### Extract reads containing 18S-V4 region signal
+
+1.1-extraction_blast.sh
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=extraction
+#SBATCH --cpus-per-task=4
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=seq1/data/logs/extract_BLAST_ALEIX_%A_%a.out
+#SBATCH --error=seq1/data/logs/extract_BLAST_ALEIX_%A_%a.err
+#SBATCH --array=1-128%48 #CUIDADO EL NUMERO ESTE
+#SBATCH --exclude=c[01-10]
+
+#================================================
+
+##########VARIABLES#########
+
+# Load modules and apps
+
+module load blast/2.7.1
+module load seqkit
+
+# Path to files
+
+DATA_DIR=seq1/data/clean/concatenated/
+
+FASTA_OUT_DIR=seq1/data/mtags
+BLAST_OUT_DIR=seq1/data/blast
+
+SAMPLE=$(ls ${DATA_DIR} | grep '^GC' | cut -f1,2 -d'_' | sort -u | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+DB_BLAST="../04-Databases/eukaryotesV4_extraction/Mitags_V4_ref_v15_BLAST"
+
+# Parameters
+
+NUM_THREADS=4
+
+###########SCRIPT###########
+
+seqs_original=$(echo $(zcat ${DATA_DIR}/${SAMPLE}*.fq*.gz | wc -l) / 4 | bc) # count total seqs in the clean fastq file
+
+date
+echo '# Convert to fasta'
+
+zcat ${DATA_DIR}/${SAMPLE}*.fq*.gz | \
+paste - - - - | \
+cut -f 1,2 | \
+sed 's/^@/>/' | \
+sed 's/ /\//' | \
+tr "\t" "\n" > ${FASTA_OUT_DIR}/${SAMPLE}.temp.fasta
+
+seqs_fasta=$(grep -c '^>' ${FASTA_OUT_DIR}/${SAMPLE}.temp.fasta)
+
+if [ "$seqs_fasta" != "$seqs_original" ]; then
+echo 'WARNING: Number of sequences in fastq and fasta do not match'
+fi
+
+date
+echo '# Mapping'
+blastn \
+ -max_target_seqs 1 \
+ -db ${DB_BLAST} \
+ -outfmt '6 qseqid sseqid pident length qcovhsp qstart qend sstart send evalue' \
+ -perc_identity 90 \
+ -qcov_hsp_perc 70 \
+ -query ${FASTA_OUT_DIR}/${SAMPLE}.temp.fasta \
+ -out ${BLAST_OUT_DIR}/${SAMPLE}.blast \
+ -num_threads ${NUM_THREADS}
+
+date
+echo '# Blast finished'
+
+mtags_map=$(awk '{print $1}' ${BLAST_OUT_DIR}/${SAMPLE}.blast | sort -u | wc -l)
+
+echo '# Take hits'
+
+awk '{print $1}' ${BLAST_OUT_DIR}/${SAMPLE}.blast | sort -u > ${BLAST_OUT_DIR}/${SAMPLE}.hits
+
+date
+echo '# Extracting sequences with seqkit'
+
+seqkit \
+grep -f ${BLAST_OUT_DIR}/${SAMPLE}.hits \
+${FASTA_OUT_DIR}/${SAMPLE}.temp.fasta > ${FASTA_OUT_DIR}/${SAMPLE}.nolabel.fna
+
+mtags_fna=$(grep -c '^>' ${FASTA_OUT_DIR}/${SAMPLE}.nolabel.fna)
+
+if [ "$mtags_map" != "$mtags_fna" ]; then
+echo 'WARNING: Total extracted sequences do not match with those in map'
+fi
+
+echo '# Remove wrapping and add barcodelabel'
+
+SAMPLE_NOPAIR=$(echo ${SAMPLE} | sed 's/-r[12]//')
+# SAMPLE_NOPAIR=$(echo ${SAMPLE} | sed 's/_[12]//')
+
+cat ${FASTA_OUT_DIR}/${SAMPLE}.nolabel.fna | \
+  awk '/^>/ {printf("%s%s\t",(N>0?"\n":""),$0);N++;next;} {printf("%s",$0);} END {printf("\n");}' | \
+  tr '\t' '\n' | \
+  sed "s/>.*/&;barcodelabel=${SAMPLE_NOPAIR};/" \
+  > ${FASTA_OUT_DIR}/${SAMPLE}.mtags.fna
+
+mtags_fna_label=$(grep -c '^>' ${FASTA_OUT_DIR}/${SAMPLE}.mtags.fna)
+
+if [ "$mtags_fna" != "$mtags_fna_label" ]; then
+echo 'WARNING: Fastas with and without label contain different sequences'
+fi
+
+#Removing intermediate files
+
+rm ${FASTA_OUT_DIR}/${SAMPLE}.temp.fasta
+rm ${FASTA_OUT_DIR}/${SAMPLE}.nolabel.fna
+
+#Summary
+
+echo "SUMMARY SAMPLE ${SAMPLE}; Initial seqs: $seqs_original; Fasta seqs: $seqs_fasta; mTags retrieved: $mtags_fna_label"
+```
+
+### Classify them
+
+1.2-mtags_classification.sh
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=classification
+#SBATCH --cpus-per-task=24
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=seq1/data/logs/classify_105_%J.out
+#SBATCH --error=seq1/data/logs/classify_105_%J.err 
+
+# mTags classification
+
+# Load modules
+
+module load usearch/9.2.64
+module load python/3.8.5
+
+# Files and paths
+
+DATA_DIR='seq1/data/mtags'
+DB='../04-Databases/eukaryotesV4_v5/eukaryotesV4_v5.fasta'
+OUT_TABLE='seq1/data/'
+OUT_MAP='seq1/data/uc_files'
+OUT_NAME='easig_sags_105'
+MTAGS_CONSENSUS_TAXONOMY=../03-Scripts/scripts_sags/mtags_consensus_tax_v2.py # python script to filter map
+MAKE_OTU_TABLE=../03-Scripts/scripts_sags/make_otu_table.py # python script to create OTU table
+FASTA=${DATA_DIR}/${OUT_NAME}_mtags.fasta
+
+# Concatenate
+
+cat ${DATA_DIR}/*mtags.fna > ${FASTA}
+
+# Top hits map
+
+usearch \
+-usearch_local ${FASTA} \
+-db ${DB} \
+-uc ${OUT_MAP}/${OUT_NAME}_tophits.uc \
+-id 0.97 \
+-mincols 105 \ #original was 70
+-strand both \
+-top_hits_only \
+-maxaccepts 0 \
+-maxrejects 0 \
+-threads 24
+
+# Make consensus taxonomy
+
+${MTAGS_CONSENSUS_TAXONOMY} \
+  --tax_separator '_' \
+  --tax_sense 'asc' \
+  --pair_separator '/' \
+  --output_file ${OUT_MAP}/${OUT_NAME}.uc \
+  ${OUT_MAP}/${OUT_NAME}_tophits.uc
+
+# Make otu table
+
+${MAKE_OTU_TABLE} \
+  --sample_identifier 'barcodelabel=' \
+  --output_file ${OUT_TABLE}/${OUT_NAME}_otuTable.txt \
+  ${OUT_MAP}/${OUT_NAME}.uc
+```
