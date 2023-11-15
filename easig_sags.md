@@ -57,181 +57,22 @@ Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.
 
 ### Assemble with SPAdes
 
-2-spades_assembly.sh
+[2-spades_assembly.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#2-spades_assemblysh)
 
 Unify forward and reverse sequences in order to obtain the whole genome.
-
-```
-#!/bin/sh
-
-#SBATCH --account=emm2
-#SBATCH --job-name=spades
-#SBATCH --cpus-per-task=24
-#SBATCH --ntasks-per-node=1
-#SBATCH --output=seq1/data/logs/spades_%A_%a.out
-#SBATCH --error=seq1/data/logs/spades_%A_%a.err 
-#SBATCH --array=1-128%12
-
-#================================================
-
-##########VARIABLES#########
-
-# Load modules
-
-module load spades
-
-# Path to files
-
-DATA_DIR='seq1/data/clean/concatenated/'
-
-#00_Kapa_SAGs, text file with SAGs codes of reads files
-
-SAMPLE=$(ls ${DATA_DIR} | cut -f1,2 -d'_' | sort -u | awk "NR == ${SLURM_ARRAY_TASK_ID}")
-OUT_DIR="seq1/data/clean/assembly/${SAMPLE}"
-mkdir ${OUT_DIR}
-
-# Parameters
-
-NUM_THREADS=24
-
-###########SCRIPT###########
-
-spades.py \
- -1 ${DATA_DIR}/${SAMPLE}_1.fq.gz \
- -2 ${DATA_DIR}/${SAMPLE}_2.fq.gz \
- -t ${NUM_THREADS} \
- --sc \
- -k 21,33,55,77,99 \
- -o ${OUT_DIR}
-```
 
 Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
 
 ## Post-Assembly Statistics: QUAST, BUSCO & Tiara
 
-3.1-quast_busco_tiara_updated.sh (there might be some error due to the update).
-
-```
-#!/bin/sh
-
-#SBATCH --account=emm2
-#SBATCH --job-name=qbt
-#SBATCH --cpus-per-task=6
-#SBATCH --ntasks-per-node=1
-#SBATCH --output=seq1/data/logs/quastbusco_%A_%a.out
-#SBATCH --error=seq1/data/logs/quastbusco_%A_%a.err
-#SBATCH --array=1-128%16
-
-#================================================
-
-##########VARIABLES#########
-
-# Path to files
-
-DATA_DIR='seq1/data/clean/'
-SAMPLE=$(ls ${DATA_DIR} | awk "NR == ${SLURM_ARRAY_TASK_ID}")
-
-BUSCO_db=/mnt/lustre/scratch/eukaryota_odb10/
-
-NUM_THREADS=24
-
-mkdir -p ${DATA_DIR}/qbt
-
-mkdir -p ${DATA_DIR}/qbt/quast/
-mkdir -p ${DATA_DIR}/qbt/busco/
-mkdir -p ${DATA_DIR}/qbt/tiara/
-
-#QUAST
-
-module load quast
-
-quast.py \
- --contig-thresholds 0,1000,3000,5000 \
- -o ${DATA_DIR}/qbt/quast/${SAMPLE} \
- -t ${NUM_THREADS} \
- ${DATA_DIR}/assembly/${SAMPLE}/scaffolds.fasta
+[3.1-quast_busco_tiara_updated.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#31-quast_busco_tiara_updatedsh)
+> (there might be some errors due to updates)
 
 
-#BUSCO
-
-module load busco/5.4.6
-conda activate busco-5.4.6
-
-cd ${DATA_DIR}/qbt/busco/
-
-export AUGUSTUS_CONFIG_PATH="../../config/" # find config file in easig_sags/xabi_sags/all/data/clean/config/
-
-busco \
- --in ../../assembly/${SAMPLE}/scaffolds.fasta \
- -o ${SAMPLE} \
- -l ${BUSCO_db} \
- -m geno
-
-cd ../../../../
-
-#TIARA
-
-module load tiara
-
-tiara \
- -i ${DATA_DIR}/assembly/${SAMPLE}/scaffolds.fasta \
- -o ${DATA_DIR}/qbt/tiara/${SAMPLE}
-```
     
-3.3-report_quast_busco_tiara_updated.sh (there might be some error due to the update).
+[3.3-report_quast_busco_tiara_updated.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#33-report_quast_busco_tiara_updatedsh)
+> (there might be some errors due to updates)
 
-```
-#!/bin/sh
-
-mkdir -p data/clean/qbt/all_reports
-
-####
-
-DATA_DIR=data/clean/qbt/busco/
-OUT_FILE=data/clean/qbt/all_reports/busco_report.txt
-
-HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'GC' | head -1)
-HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/short_summary_*txt | grep -v '^#' | sed '/^$/d' | grep -v '%' | perl -pe 's/.*\d+\s+//' | tr '\n' '\t')
-
-echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
- 
-for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
-do
-  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/short_summary_*txt | \
-  grep -v '^#' | perl -pe 's/^\n//' | awk '{print $1}' | tr '\n' '\t')
-  echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
-done
-
-
-####
-
-DATA_DIR=data/clean/qbt/tiara/
-OUT_FILE=data/clean/qbt/all_reports/tiara_report.txt
-
-for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
-do
-  cat ${DATA_DIR}/log_${SAMPLE} | \
-  grep -e 'archaea' -e 'bacteria' -e 'eukarya' -e 'organelle' -e 'unknown' | \
-  awk -v var=${SAMPLE} '{print var$0}' OFS='\t' \
-  >> ${OUT_FILE}
-done
-
-####
-
-DATA_DIR=data/clean/qbt/quast/
-OUT_FILE=data/clean/qbt/all_reports/quast_report.txt
-
-HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'GC' | head -1)
-HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/transposed_report.tsv | head -1)
-
-echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
-
-for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
-do
-  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/transposed_report.tsv | tail -1)
-  echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
-done
-```
 Run it interactively as follows: 
 
 ```
@@ -240,119 +81,8 @@ bash 3.3-report_quast_busco_tiara_updated.sh
 
 ## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
 
-```
-### Load libraries
+[3.4-qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#34-qbt_summaryR)
 
-library(readr)
-library(tidyverse)
-library(readxl)
-
-getwd()
-#setwd("Desktop/ICM-CSIC/easig_sags/BINNING (SOLA_MAGS_Fran_Latorre)/")
-
-### Main directory
-
-DATA_DIR <- "data/clean/qbt/all_reports/"
-
-### Re-format + clean unknowks from TIARA
-
-tiara <- read_tsv(sprintf("%stiara_report.txt", DATA_DIR), col_names = FALSE)
-
-tiara <- separate(tiara, X2, c("type", "num"))
-
-tiaradf <- as.data.frame(tiara)
-
-vec <- c()
-
-for (x in 1:(nrow(tiaradf)-1)) {
-    
-    if (tiaradf[x,2] ==  tiaradf[x+1,2] && tiaradf[x,1] ==  tiaradf[x+1,1]){
-        tiaradf[x,3] <- as.integer(tiaradf[x,3]) + as.integer(tiaradf[x+1,3])
-        vec <- append(vec, x+1)
-    }
-}
-
-if (length(vec) != 0){
-    tiaraclean <- tiaradf[-vec,]
-} else {
-    tiaraclean <- tiaradf
-}
-
-tiaraclean <- tiaradf[-vec,]
-
-write_tsv(tiaraclean, sprintf("%stiara_report.tsv", DATA_DIR))
-
-
-tiara_new <- read_tsv(sprintf("%stiara_report.tsv", DATA_DIR))
-
-
-data_wide <- spread(tiara_new, type, num)
-
-tiara_perf <- tiara_new %>% mutate(X1 = factor(X1, levels = unique(X1))) %>% spread(type, num)
-
-write_tsv(tiara_perf, sprintf("%stiara_report_GOOD.tsv", DATA_DIR))
-
-
-### Read QUAST, BUSCO & TIARA report files
-
-rm(list = ls())
-
-DATA_DIR <- "data/clean/qbt/all_reports/"
-
-quast <- read_tsv(sprintf("%squast_report.txt", DATA_DIR))
-busco <- read_tsv(sprintf("%sbusco_report.txt", DATA_DIR))
-tiara <- read_tsv(sprintf("%stiara_report_GOOD.tsv", DATA_DIR))
-
-base <- data.frame(matrix(NA, nrow = nrow(quast), ncol = 17))
-
-colnames(base) <- c("Sample", "Mb (>= 0 )", "Mb (> =1k)", "Mb (>= 3kb)", "Mb (>= 5Kb)", "contigs (>= 1Kb)", "contigs (>= 3Kb)", "contigs (>= 5Kb)", "Largest contig", "GC (%)", "N50", "Complete BUSCOs", "Fragmented BUSCOs", "Completeness (%) (out of 255)", "%-bact", "%-euk", "all tiara")
-
-### QUAST 
-
-base$Sample <- quast$Sample
-
-base[2:5] <- round(quast[7:10] / 1000000, 2)
-
-base[6:8] <- quast[4:6]
-
-base$`Largest contig` <- quast$`Largest contig`
-
-base$`GC (%)` <- quast$`GC (%)`
-
-base$N50 <- quast$N50
-
-
-### BUSCO
-
-base$`Complete BUSCOs` <- busco$X5
-
-base$`Fragmented BUSCOs` <- busco$X7
-
-base$`Completeness (%) (out of 255)` <- round(100*(base$`Complete BUSCOs` + base$`Fragmented BUSCOs`)/255, 2)
-
-
-### TIARA
-
-for (i in 1:dim(tiara)[1]){
-  for (j in 1:dim(tiara)[2]){
-    if (is.na(tiara[i,j]) == TRUE){
-      tiara[i,j] = 0
-    }
-  }
-}
-
-base$`all tiara` <- tiara$bacteria + tiara$archaea + tiara$eukarya + tiara$organelle + tiara$unknown
-
-base$`%-bact` <- round(100* tiara$bacteria / base$`all tiara`, 1)
-
-base$`%-euk` <- round(100* tiara$eukarya / base$`all tiara`, 1)
-
-
-### Write final summary table
-
-write_tsv(base, sprintf("%sQBT_summary.tsv", DATA_DIR))
-
-```
 
 # Bacteria removal using Tiara
 
