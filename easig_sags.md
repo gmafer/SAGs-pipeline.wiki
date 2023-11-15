@@ -9,15 +9,20 @@
 
 ### Clean files
 
-[0.2-trimgalore.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#02-trimgaloresh)
+Clean reads by trimming adapters.
 
+[0.2-trimgalore.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#02-trimgaloresh)
 
 
 ### Check general statistics for clean files
 
+Repeat seqkit for the trimmed reads.
+
 [0.3-seqkit_stats_clean.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#03-seqkit_stats_cleansh)
 
 ### Concatenate
+
+In the case of having several repetitions for each SAG, we need to concatenate the files and put reads together.
 
 [0.5-concatenate.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#05-concatenatesh)
 
