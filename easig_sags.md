@@ -70,11 +70,17 @@ Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
 
 ## Post-Assembly Statistics: QUAST, BUSCO & Tiara
 
+QUAST (Quality Assessment Tool for Genome Assemblies): evaluate the quality of the assembly.
+
+BUSCO (Benchmarking Universal Single-Copy Orthologs): given a database of eukaryote genes, search them inside our assemblies. Then computes how many of them were found, and if they were found complete or fragmented.
+
+Tiara: deep-learning-based approach for the classification of sequences into eukarya, bacteria, archea, organelle...
+
 [3.1-quast_busco_tiara_updated.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#31-quast_busco_tiara_updatedsh)
 > (there might be some errors due to updates)
 
+### Create individual reports for each program.
 
-    
 [3.3-report_quast_busco_tiara_updated.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#33-report_quast_busco_tiara_updatedsh)
 > (there might be some errors due to updates)
 
@@ -85,6 +91,9 @@ Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
 
 
 # Bacteria removal using Tiara
+
+Use information from Tiara to remove scaffolds classified as bacterial.
+> very primitive way for the cleaning bacteria signal
 
 [TIARA_bacteria_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#TIARA_bacteria_removesh)
 
