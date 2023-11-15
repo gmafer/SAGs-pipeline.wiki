@@ -4,7 +4,7 @@
 
 ### Check general statistics of raw files
 
-[0.1-seqkit_stats.sh] (https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#01-seqkit_statssh)
+[0.1-seqkit_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#01-seqkit_statssh)
 
 
 ### Clean files
