@@ -49,7 +49,8 @@ Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.
 ### Process OTU table
 
 [1.3-process_OTU.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#13-process_OTUR) 
- > (could 100% be better optimized).
+
+> (could 100% be better optimized)
 
 
 ## 2. DNA Assembly
