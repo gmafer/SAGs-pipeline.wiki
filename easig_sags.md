@@ -25,7 +25,7 @@
 
 Check general taxonomy using 18S-V4 fragments (mTags).
 
-### Extract reads containing 18S-V4 region signal
+### Extract reads containing 18S-V4 region signal
 
 [1.1-extraction_blast.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#11-extraction_blastsh)
 
