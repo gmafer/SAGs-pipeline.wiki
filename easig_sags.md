@@ -73,11 +73,6 @@ Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
 [3.3-report_quast_busco_tiara_updated.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#33-report_quast_busco_tiara_updatedsh)
 > (there might be some errors due to updates)
 
-Run it interactively as follows: 
-
-```
-bash 3.3-report_quast_busco_tiara_updated.sh
-```  
 
 ## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
 
