@@ -97,6 +97,20 @@ Use information from Tiara to remove scaffolds classified as bacterial.
 
 [TIARA_bacteria_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#TIARA_bacteria_removesh)
 
+# BLAST 18S: PR2
+
+Perform Blast using PR2 database.
+
+[0-blast_SAGs_pr2.sh] (https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#0-blast_sags_pr2sh)
+
+Concatenate all best_hit files and add each sample name.
+
+[1-concatenate_blast_pr2_sample_add_col.sh] (https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#1-concatenate_blast_pr2_sample_add_colsh)
+
+Get a file with all the scaffolds found to have 18S.
+
+[2-get_sample_node_get_scaffolds_pr2.sh] (https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#2-get_sample_node_get_scaffolds_pr2sh)
+
 # Functional Annotation
 
 ## Augustus & eggNOG
