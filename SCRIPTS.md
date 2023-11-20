@@ -805,6 +805,126 @@ seqkit grep \
 #awk 'BEGIN{while((getline<"seq1/data/clean/all_toremove/${SAMPLE}_all.txt")>0)l[">"$1]=1}/^>/{f=!l[$1]}f' ${DATA_DIR}/${SAMPLE}/contigs.fasta > ${DATA_DIR}/${SAMPLE}/contigs_mod.fasta
 ```
 
+## 0-blast_SAGs_pr2.sh
+
+```
+
+#SBATCH --account=emm2
+#SBATCH --job-name=blast_pr2
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=24
+#SBATCH --output=data/logs/blast_SAGS_pr2_%J.out
+#SBATCH --error=data/logs/blast_SAGS_pr2_%J.err
+#SBATCH --array=1-384%8
+
+# Load modules
+
+module load blast
+
+
+SAMPLE=$(cat data/clean/samples_file.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+# Blast DB's
+
+DB_BLAST="../../../04-Databases/pr2/blastdb/pr2_version_4.14.0_SSU_taxo_long"
+
+# Run name
+
+RUN_NAME=$(echo ${SAMPLE} | awk -F'/' '{print $NF}') # take run name from fasta
+
+# Out dir and filenames
+
+DB_NAME=$(echo ${DB_BLAST} | awk -F'/' '{print $NF}') # take db name from db
+
+OUT_DIR="data/clean/blast_pr2/blast_results/"
+
+mkdir -p ${OUT_DIR}
+
+THREADS=24
+
+# BLAST
+
+date
+echo "Blast against all ${DB_NAME}"
+blastn \
+ -max_target_seqs 1 \
+ -db ${DB_BLAST} \
+ -outfmt '6 qseqid sseqid pident length qstart qend sstart send evalue stitle slen qlen' \
+ -perc_identity 90 \
+ -query ../assembly/${SAMPLE}/scaffolds.fasta \
+ -out ${OUT_DIR}/${SAMPLE}.out \
+ -evalue 1e-150 \
+ -num_threads ${THREADS}
+
+### Best hit
+
+LC_ALL=C sort \
+ -k1,1 -k9,9g \
+ ${OUT_DIR}/${SAMPLE}.out | \
+ sort -u -k1,1 --merge > ${OUT_DIR}/${SAMPLE}_best_hit.txt
+
+date
+echo 'Blast finished'
+```
+
+## 1-concatenate_blast_pr2_sample_add_col.sh
+
+```
+#!/bin/bash
+
+#SBATCH --account=emm2
+#SBATCH --job-name=blast
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=24
+
+
+for SAMPLE in $(cat data/clean/samples_file.txt);
+do
+
+ awk -v S=$SAMPLE '{print S,$0}' data/clean/blast_pr2/blast_results/${SAMPLE}_best_hit.txt >> data/clean/blast_pr2/conc_blast_pr2.txt
+
+done
+```
+
+## 2-get_sample_node_get_scaffolds_pr2.sh
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=copy_contig
+#SBATCH --cpus-per-task=6
+#SBATCH --ntasks-per-node=1
+#SBATCH --mem=200G
+
+module load seqkit
+
+DATA_DIR=data/clean/blast_pr2
+
+awk '{print $1"\t"$2}' ${DATA_DIR}/conc_blast_pr2.txt | uniq > ${DATA_DIR}/sample_node_pr2.txt
+
+for SAMPLE in $(awk '{print $1}' data/clean/samples_file.txt);
+do
+
+ NODE=$(grep $SAMPLE ${DATA_DIR}/sample_node_pr2.txt | awk '{print $2}');
+
+ for x in $(echo $NODE);
+ do
+
+  KEY=$(echo ${x%_length*});
+
+  for k in $(echo $KEY);
+  do
+
+   seqkit grep -rp ${x} ../assembly/${SAMPLE}/scaffolds.fasta | sed "s|${x}|${SAMPLE}_${KEY}|g" >> ${DATA_DIR}/scaffolds_blast_pr2.fasta;
+
+  done;
+ done;
+done;
+```
+
+
+
 ## 03_Augustus_prediction_DLE.slurm
 
 ```
