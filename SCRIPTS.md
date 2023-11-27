@@ -776,33 +776,68 @@ base$`%-euk` <- round(100* tiara$eukarya / base$`all tiara`, 1)
 write_tsv(base, sprintf("%sQBT_summary.tsv", DATA_DIR))
 ```
 
-## TIARA_bacteria_remove.sh
+## filter_length_contigs.sh
+
+```
+#!/bin/bash
+
+#SBATCH --account=emm2
+#SBATCH --job-name=filter_vsearch
+#SBATCH --cpus-per-task=8
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=data/logs/filter_vsearch_%A_%a.out
+#SBATCH --error=data/logs/filter_vsearch_%A_%a.err
+#SBATCH --array=1-237%2
+
+#================================================
+
+SAMPLE=$(cat data/clean/237_new_samples.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+module load vsearch
+
+OUT='data/clean/filter1000'
+
+mkdir -p ${OUT}
+
+MIN_LEN=1000
+
+vsearch \
+ --fastx_filter ../assembly/${SAMPLE}/scaffolds.fasta \
+ --fastq_minlen ${MIN_LEN} \
+ --fastaout ${OUT}/${SAMPLE}_filter1000.fasta
+```
+
+## grep_remove_bac_arch_pro.sh
 
 ```
 #!/bin/sh
 
 #SBATCH --account=emm2
 #SBATCH --job-name=grep_remove_scaff
-#SBATCH --cpus-per-task=24
+#SBATCH --cpus-per-task=8
 #SBATCH --ntasks-per-node=1
-#SBATCH --output=seq1/data/logs/grep_remove_scaff%A_%a.out
-#SBATCH --error=seq1/data/logs/grep_remove_scaff%A_%a.err
-#SBATCH --array=1-128%16
+#SBATCH --output=data/logs/grepremove_%A_%a.out
+#SBATCH --error=data/logs/grepremove_%A_%a.err
+#SBATCH --array=1-237%2
 
 #================================================
-DATA_DIR='seq1/data/clean/assembly'
-SAMPLE=$(cat seq1/data/clean/samples.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
 
-grep bacteria seq1/data/clean/quast_busco_tiara/tiara/${SAMPLE} | awk '{print $1}' > seq1/data/clean/all_scaff_toremove/${SAMPLE}_all_scaff.txt
-grep archaea seq1/data/clean/quast_busco_tiara/tiara/${SAMPLE} | awk '{print $1}' >> seq1/data/clean/all_scaff_toremove/${SAMPLE}_all_scaff.txt
+SAMPLE=$(cat data/clean/237_new_samples.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+mkdir -p data/clean/toremove
+mkdir -p data/clean/tiara_clean_filter1000
+
+grep bacteria data/clean/qbt/tiara2/${SAMPLE} | awk '{print $1}' > data/clean/toremove/${SAMPLE}_toremove.txt
+
+grep archaea data/clean/qbt/tiara2/${SAMPLE} | awk '{print $1}' >> data/clean/toremove/${SAMPLE}_toremove.txt
+
+grep prokarya data/clean/qbt/tiara2/${SAMPLE} | awk '{print $1}' >> data/clean/toremove/${SAMPLE}_toremove.txt
+
 
 module load seqkit
 seqkit grep \
- -v ${DATA_DIR}/${SAMPLE}/scaffolds.fasta \
- -f seq1/data/clean/all_scaff_toremove/${SAMPLE}_all_scaff.txt > ${DATA_DIR}/${SAMPLE}/scaffolds_mod.fasta
-
-#SAMPLE=$(ls ${DATA_DIR} | awk "NR == ${SLURM_ARRAY_TASK_ID}")
-#awk 'BEGIN{while((getline<"seq1/data/clean/all_toremove/${SAMPLE}_all.txt")>0)l[">"$1]=1}/^>/{f=!l[$1]}f' ${DATA_DIR}/${SAMPLE}/contigs.fasta > ${DATA_DIR}/${SAMPLE}/contigs_mod.fasta
+ -v data/clean/filter1000/${SAMPLE}_filter1000.fasta \
+ -f data/clean/toremove/${SAMPLE}_toremove.txt > data/clean/tiara_clean_filter1000/${SAMPLE}_clean_filter1000.fasta
 ```
 
 ## 0-blast_SAGs_pr2.sh
