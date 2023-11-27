@@ -90,12 +90,15 @@ Tiara: deep-learning-based approach for the classification of sequences into euk
 [3.4-qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#34-qbt_summaryR)
 
 
-# Bacteria removal using Tiara
+# Filter scaffolds by length < 1000bp + Bacteria removal using Tiara
 
-Use information from Tiara to remove scaffolds classified as bacterial.
-> very primitive way for the cleaning bacteria signal
+First of all, filter out scaffolds smaller than 1000bp. Then, (if needed) run Tiara individually. Finally, use information from Tiara to remove scaffolds classified as bacterial, archaea, or prokaaryote.
 
-[TIARA_bacteria_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#TIARA_bacteria_removesh)
+[filter_length_contigs.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#filter_length_contigssh)
+
+[tiara_only.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#tiara_onlysh)
+
+[grep_remove_bac_arch_pro.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#grep_remove_bac_arch_prosh)
 
 # BLAST 18S: PR2 database
 
