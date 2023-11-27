@@ -807,6 +807,44 @@ vsearch \
  --fastaout ${OUT}/${SAMPLE}_filter1000.fasta
 ```
 
+### tiara_only.sh
+
+```
+#!/bin/sh
+
+#SBATCH --account=emm2
+#SBATCH --job-name=tiara2
+#SBATCH --cpus-per-task=8
+#SBATCH --ntasks-per-node=1
+#SBATCH --output=data/logs/tiara2_%A_%a.out
+#SBATCH --error=data/logs/tiara2_%A_%a.err
+#SBATCH --array=1-384%4
+
+#================================================
+
+##########VARIABLES#########
+
+# Path to files
+
+DATA_DIR='data/clean/'
+
+SAMPLE=$(cat ${DATA_DIR}/samples_file.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+
+NUM_THREADS=6
+
+
+mkdir -p ${DATA_DIR}/qbt/tiara2/
+
+
+module load tiara
+
+tiara \
+ -i ../assembly/${SAMPLE}/scaffolds.fasta \
+ -o data/clean/qbt/tiara2/${SAMPLE}
+```
+
+
 ## grep_remove_bac_arch_pro.sh
 
 ```
