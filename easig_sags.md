@@ -127,11 +127,15 @@ Get a file with all the scaffolds found to have 18S.
 
 Installing Tiara:
 
-`mkdir ./local
+```
+mkdir ./local
 cd ./local
 pip install tiara`
+```
 
 Installing Quast:
 
-`cd $STORE
-git clone https://github.com/ablab/quast.git`
+```
+cd $STORE
+git clone https://github.com/ablab/quast.git
+```
