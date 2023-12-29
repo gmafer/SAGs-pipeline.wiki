@@ -1121,3 +1121,51 @@ source activate eggnog-mapper
 
 emapper.py -i ${DATA_SAG}/${SAMPLE}/${SAMPLE}*.faa -o ${DATA_SAG}/${SAMPLE}/${SAMPLE}_eggnog --cpu 8
 ```
+
+# CESGA
+
+## spades_67_lustre_scratch.sh
+
+```
+#!/bin/bash
+
+#SBATCH --time=6:00:00
+#SBATCH --job-name=spades67
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=100GB
+#SBATCH --output=data/logs/spades67_ltscratch_%A_%a.out
+#SBATCH --error=data/logs/spades67_ltscratch_%A_%a.err
+#SBATCH --array=51-67%10
+
+module load spades
+
+DATA_DIR='~/store/67_raw/'
+
+SAMPLE=$(cat /home/csic/eyg/gmf/data/clean/samples_file_67.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+OUT_DIR_S=${LUSTRE}/spades67/scaffolds
+OUT_DIR_C=${LUSTRE}/spades67/contigs
+
+mkdir -p ${OUT_DIR_S}
+mkdir -p ${OUT_DIR_C}
+
+NUM_THREADS=24
+
+cd $LUSTRE_SCRATCH
+mkdir -p spades
+cd spades
+
+spades.py \
+ -1 ${DATA_DIR}/${SAMPLE}_1.fq.gz \
+ -2 ${DATA_DIR}/${SAMPLE}_2.fq.gz \
+ -t ${NUM_THREADS} \
+ -m 100 \
+ --sc \
+ -k 21,33,55,77,99,127 \
+ -o ${SAMPLE}
+
+
+cp ${LUSTRE_SCRATCH}/spades/${SAMPLE}/scaffolds.fasta ${OUT_DIR_S}/${SAMPLE}_scaffolds.fasta
+cp ${LUSTRE_SCRATCH}/spades/${SAMPLE}/contigs.fasta ${OUT_DIR_C}/${SAMPLE}_contigs.fasta
+```
