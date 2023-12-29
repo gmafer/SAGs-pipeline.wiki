@@ -134,4 +134,4 @@ pip install tiara`
 Installing Quast:
 
 `cd $STORE
-git clone https://github.com/ablab/quast.git
+git clone https://github.com/ablab/quast.git`
