@@ -123,3 +123,15 @@ Get a file with all the scaffolds found to have 18S.
 [09_eggnog.slurm](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#09_eggnogslurm)
 
 
+# CESGA
+
+Installing Tiara:
+
+`mkdir ./local
+cd ./local
+pip install tiara`
+
+Installing Quast:
+
+cd $STORE
+git clone https://github.com/ablab/quast.git
