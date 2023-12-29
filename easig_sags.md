@@ -139,3 +139,10 @@ Installing Quast:
 cd $STORE
 git clone https://github.com/ablab/quast.git
 ```
+## CESGA Quast, BUSCO & TIARA
+
+(pending)
+
+## CESGA Spades (67)
+
+[spades_67_lustre_scratch.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#spades_67_lustre_scratchsh)
