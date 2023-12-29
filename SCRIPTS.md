@@ -1144,6 +1144,8 @@ DATA_DIR='~/store/67_raw/'
 
 SAMPLE=$(cat /home/csic/eyg/gmf/data/clean/samples_file_67.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
 
+#actually, its better if outputs are stored in $STORE rather than $LUSTRE. Or keep it as it is, but remember to later move 'spades67'  folder to $STORE .
+
 OUT_DIR_S=${LUSTRE}/spades67/scaffolds
 OUT_DIR_C=${LUSTRE}/spades67/contigs
 
