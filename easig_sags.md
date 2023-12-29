@@ -143,6 +143,10 @@ git clone https://github.com/ablab/quast.git
 
 (pending)
 
+### CESGA qbt_summary.R
+
+[qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#qbt_summaryr)
+
 ### CESGA Spades (67)
 
 [spades_67_lustre_scratch.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#spades_67_lustre_scratchsh)
