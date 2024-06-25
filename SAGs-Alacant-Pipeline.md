@@ -1,4 +1,6 @@
-# CAMBIAR LINKS POR LOS SCRIPTS QUE CORRESPONDEN
+# !!!
+# CAMBIAR LINKS POR LOS SCRIPTS QUE CORRESPONDEN EN SCRIPTS2
+# !!!
 
 # SAGs Alacant Pipeline
 
@@ -89,3 +91,69 @@ Tiara: deep-learning-based approach for the classification of sequences into euk
 ## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
 
 [3.4-qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS#34-qbt_summaryR)
+
+# BRAKER
+
+First I divided the samples into 4 sets accodrig to size:
+
+[set1-braker_120_0-10Mb.sh]()
+
+[set2-braker_69_10-20Mb.sh]()
+
+[set3-braker_47_20-40Mb.sh]()
+
+[set4-braker_16_40Mb+.sh]()
+
+Lot of samples failed, here is the soultion:
+(explciar lo del spaln, nuc*prot*, que es loq ue hace el script)
+[ALEIX_BRAKER_Spaln_solution_seqkit_grep_remove.sh]()
+
+# POST-BRAKER
+
+Once we have gene predictions...
+
+[1-eggnog_mapper.sh]()
+
+[2-clean_eggnog_annotation.sh]()
+
+[3-use_ALEIX_get_prediction_stats.sh]()
+[ALEIX_get_prediction_stats.R]()
+
+[4-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh]()
+[kaiju_process_TABLE1_FUNCTIONS_ARG.R]()
+
+***
+# TEST-FILTER
+
+[1-process_leftovers_new_tiara.sh]()
+
+[2-use_kaiju_process_FUNCTIONS_ARG.sh]()
+[kaiju_process_FUNCTIONS_ARG_old_pipe.R]()
+
+[3-seqkit_greps.sh]()
+
+[4.1_2_3-QBT_test_filter1.sh]()
+
+[5-QBT_test_filter_report.sh]()
+
+***
+# GENE LINK & FINAL-FOLDER 
+
+[1-USE_filter_scaffold_gene_FUNCTION_ARG.sh]()
+[filter_scaffold_gene_FUNCTION_ARG.R]()
+
+[2-get_gene_list.sh]()
+
+[3-seqkit_grep.sh]()
+
+[4-add_sample_to_gene_header.sh]()
+
+[5-seqkit_grep_codingseq.sh]()
+
+[6-add_sample_to_codingseq_header.sh]()
+
+[7-build_filter3_folders.sh]()
+
+[8-add_gtf_to_final_file.sh]()
+
+[9-add_assemblys_to_final_folder.sh]()
