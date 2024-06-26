@@ -96,17 +96,17 @@ Tiara: deep-learning-based approach for the classification of sequences into euk
 
 First I divided the samples into 4 sets accodrig to size:
 
-[set1-braker_120_0-10Mb.sh]()
+[set1-braker_120_0-10Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set2-braker_69_10-20mbsh)
 
-[set2-braker_69_10-20Mb.sh]()
+[set2-braker_69_10-20Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set2-braker_69_10-20mbsh)
 
-[set3-braker_47_20-40Mb.sh]()
+[set3-braker_47_20-40Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set3-braker_47_20-40Mbsh)
 
-[set4-braker_16_40Mb+.sh]()
+[set4-braker_16_40Mb+.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set4-braker_16_40mbsh)
 
 Lot of samples failed, here is the soultion:
 (explciar lo del spaln, nuc*prot*, que es loq ue hace el script)
-[ALEIX_BRAKER_Spaln_solution_seqkit_grep_remove.sh]()
+[ALEIX_BRAKER_Spaln_solution_seqkit_grep_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_braker_spaln_solution_seqkit_grep_removesh)
 
 # POST-BRAKER
 
