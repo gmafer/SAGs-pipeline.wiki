@@ -112,17 +112,17 @@ Lot of samples failed, here is the soultion:
 
 Once we have gene predictions...
 
-[1-eggnog_mapper.sh]()
+[1-eggnog_mapper.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#1-eggnog_mappersh)
 
-[2-clean_eggnog_annotation.sh]()
+[2-clean_eggnog_annotation.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#2-clean_eggnog_annotationsh)
 
-[3-use_ALEIX_get_prediction_stats.sh]()
+[3-use_ALEIX_get_prediction_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#3-use_aleix_get_prediction_statssh)
 
-[ALEIX_get_prediction_stats.R]()
+[ALEIX_get_prediction_stats.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_get_prediction_statsr)
 
-[4-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh]()
+[4-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#4-use_kaiju_process_table1_functions_argsh)
 
-[kaiju_process_TABLE1_FUNCTIONS_ARG.R]()
+[kaiju_process_TABLE1_FUNCTIONS_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_table1_functions_argr)
 
 ***
 # TEST-FILTER
