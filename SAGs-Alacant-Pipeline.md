@@ -117,9 +117,11 @@ Once we have gene predictions...
 [2-clean_eggnog_annotation.sh]()
 
 [3-use_ALEIX_get_prediction_stats.sh]()
+
 [ALEIX_get_prediction_stats.R]()
 
 [4-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh]()
+
 [kaiju_process_TABLE1_FUNCTIONS_ARG.R]()
 
 ***
@@ -128,6 +130,7 @@ Once we have gene predictions...
 [1-process_leftovers_new_tiara.sh]()
 
 [2-use_kaiju_process_FUNCTIONS_ARG.sh]()
+
 [kaiju_process_FUNCTIONS_ARG_old_pipe.R]()
 
 [3-seqkit_greps.sh]()
@@ -140,6 +143,7 @@ Once we have gene predictions...
 # GENE LINK & FINAL-FOLDER 
 
 [1-USE_filter_scaffold_gene_FUNCTION_ARG.sh]()
+
 [filter_scaffold_gene_FUNCTION_ARG.R]()
 
 [2-get_gene_list.sh]()
