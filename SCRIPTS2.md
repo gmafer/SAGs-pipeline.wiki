@@ -624,3 +624,35 @@ out_file <- args[3]
 table1 <- create_table1(kaiju_file, processed_gtf_file)
 write_tsv(table1, out_file)
 ```
+
+# TEST-FILTER
+
+## 1-process_leftovers_new_tiara.sh
+
+```
+```
+
+## 2-use_kaiju_process_FUNCTIONS_ARG.sh
+
+```
+```
+
+## kaiju_process_FUNCTIONS_ARG_old_pipe.R
+
+```
+```
+
+## 3-seqkit_greps.sh
+
+```
+```
+
+## 4.1_2_3-QBT_test_filter1.sh
+
+```
+```
+
+## 5-QBT_test_filter_report.sh
+
+```
+```
