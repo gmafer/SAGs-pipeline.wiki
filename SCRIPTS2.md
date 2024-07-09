@@ -486,170 +486,138 @@ colnames(newdf2) <- c("sample", "mtags", "main_group", "total_group", "purity(%)
 #write_csv(newdf2, "seq2_table_clean_v2.csv")
 ```
 
-## 2-spades_assembly.sh
+## spades_127_sel252.sh (CESGA Ramon, MODIFICAR porque ahora es solo P1_P2)
 
 ```
-#!/bin/sh
+#!/bin/bash
 
-#SBATCH --account=emm2
-#SBATCH --job-name=spades
-#SBATCH --cpus-per-task=24
-#SBATCH --ntasks-per-node=1
-#SBATCH --output=seq1/data/logs/spades_%A_%a.out
-#SBATCH --error=seq1/data/logs/spades_%A_%a.err 
-#SBATCH --array=1-128%12
-
-#================================================
-
-##########VARIABLES#########
-
-# Load modules
+#SBATCH --time=24:00:00
+#SBATCH --job-name=spades12
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=100GB
+#SBATCH --output=data/logs/spades_%J.out
+#SBATCH --error=data/logs/spades_%J.err
+#SBATCH --array=1-30%10
 
 module load spades
 
-# Path to files
+DATA_DIR='~/lustre/sags/'
 
-DATA_DIR='seq1/data/clean/concatenated/'
+SAMPLE=$(cat data/clean/ramon_sel_P1_P2.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
 
-#00_Kapa_SAGs, text file with SAGs codes of reads files
+OUT_DIR=${LUSTRE}/guillem_spades/data/clean/assembly_P1_P2/${SAMPLE}
 
-SAMPLE=$(ls ${DATA_DIR} | cut -f1,2 -d'_' | sort -u | awk "NR == ${SLURM_ARRAY_TASK_ID}")
-OUT_DIR="seq1/data/clean/assembly/${SAMPLE}"
-mkdir ${OUT_DIR}
-
-# Parameters
+mkdir -p ${OUT_DIR}
 
 NUM_THREADS=24
 
-###########SCRIPT###########
-
 spades.py \
- -1 ${DATA_DIR}/${SAMPLE}_1.fq.gz \
- -2 ${DATA_DIR}/${SAMPLE}_2.fq.gz \
+ -1 ${DATA_DIR}/${SAMPLE}_R1_001_val_1.fq.gz \
+ -2 ${DATA_DIR}/${SAMPLE}_R2_001_val_2.fq.gz \
  -t ${NUM_THREADS} \
+ -m 100 \
  --sc \
- -k 21,33,55,77,99 \
+ -k 21,33,55,77,99,127 \
  -o ${OUT_DIR}
 ```
 
-## 3.1-quast_busco_tiara_updated.sh 
+## QBT_DAVID_52.sh (en mi CESGA, es el QBT más actual, del 13 de Junio) 
 
 ```
-#!/bin/sh
+#!/bin/bash
 
-#SBATCH --account=emm2
+#SBATCH --time=00:30:00
 #SBATCH --job-name=qbt
-#SBATCH --cpus-per-task=6
-#SBATCH --ntasks-per-node=1
-#SBATCH --output=seq1/data/logs/quastbusco_%A_%a.out
-#SBATCH --error=seq1/data/logs/quastbusco_%A_%a.err
-#SBATCH --array=1-128%16
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=18
+#SBATCH --mem=5GB
+#SBATCH --output=data/logs/qbt_david_52_%A_%a.out
+#SBATCH --error=data/logs/qbt_david_52_%A_%a.err
+#SBATCH --array=51-52%2
 
-#================================================
+SAMPLE=$(cat store/BL_SAGS_052018/List | awk "NR == ${SLURM_ARRAY_TASK_ID}") # 52
 
-##########VARIABLES#########
+#####################################
 
-# Path to files
+mkdir -p ~/lustre/qbt_david_52/quast/
 
-DATA_DIR='seq1/data/clean/'
-SAMPLE=$(ls ${DATA_DIR} | awk "NR == ${SLURM_ARRAY_TASK_ID}")
-
-BUSCO_db=/mnt/lustre/scratch/eukaryota_odb10/
-
-NUM_THREADS=24
-
-mkdir -p ${DATA_DIR}/qbt
-
-mkdir -p ${DATA_DIR}/qbt/quast/
-mkdir -p ${DATA_DIR}/qbt/busco/
-mkdir -p ${DATA_DIR}/qbt/tiara/
-
-#QUAST
-
-module load quast
-
-quast.py \
+~/store/quast/metaquast.py \
  --contig-thresholds 0,1000,3000,5000 \
- -o ${DATA_DIR}/qbt/quast/${SAMPLE} \
- -t ${NUM_THREADS} \
- ${DATA_DIR}/assembly/${SAMPLE}/scaffolds.fasta
+ -o ~/lustre/qbt_david_52/quast/${SAMPLE} \
+ ~/store/BL_SAGS_052018/${SAMPLE}/*_assembly.fasta
 
+#####################################
 
-#BUSCO
+module load cesga/2020
 
-module load busco/5.4.6
-conda activate busco-5.4.6
+mkdir -p ~/lustre/qbt_david_52/tiara/
 
-cd ${DATA_DIR}/qbt/busco/
+~/.local/bin/tiara \
+ -i ~/store/BL_SAGS_052018/${SAMPLE}/*_assembly.fasta \
+ -o ~/lustre/qbt_david_52/tiara/${SAMPLE}
 
-export AUGUSTUS_CONFIG_PATH="../../config/" # find config file in easig_sags/xabi_sags/all/data/clean/config/
+#####################################
+
+module load gcc/system busco/5.3.2
+
+mkdir -p ~/lustre/qbt_david_52/busco/
+
+BUSCO_db=eukaryota_odb10
 
 busco \
- --in ../../assembly/${SAMPLE}/scaffolds.fasta \
- -o ${SAMPLE} \
+ --in ~/store/BL_SAGS_052018/${SAMPLE}/*_assembly.fasta \
+ -o lustre/qbt_david_52/busco/${SAMPLE} \
  -l ${BUSCO_db} \
- -m geno
-
-cd ../../../../
-
-#TIARA
-
-module load tiara
-
-tiara \
- -i ${DATA_DIR}/assembly/${SAMPLE}/scaffolds.fasta \
- -o ${DATA_DIR}/qbt/tiara/${SAMPLE}
+ -m genome \
+ --cpu ${SLURM_CPUS_PER_TASK}
 ```
 
-## 3.3-report_quast_busco_tiara_updated.sh
+## qbt_david_52_report.sh
 
 ```
 #!/bin/sh
 
-mkdir -p data/clean/qbt/all_reports
+mkdir -p ~/lustre/qbt_david_52/all_reports
 
-####
 
-DATA_DIR=data/clean/qbt/busco/
-OUT_FILE=data/clean/qbt/all_reports/busco_report.txt
+DATA_DIR=~/lustre/qbt_david_52/busco/
+OUT_FILE=~/lustre/qbt_david_52/all_reports/busco_report.txt
 
-HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'GC' | head -1)
-HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/short_summary_*txt | grep -v '^#' | sed '/^$/d' | grep -v '%' | perl -pe 's/.*\d+\s+//' | tr '\n' '\t')
+HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'A' | head -1)
+HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/short_summary.specific.eukaryota_odb10.${HEADERS_SAMPLE}.txt | grep -v '^#' | sed '/^$/d' | grep -v '%' | perl -pe 's/.*\d+\s+//' | tr '\n' '\t')
 
 echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
- 
-for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
+
+for SAMPLE in $(ls ${DATA_DIR})
 do
-  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/short_summary_*txt | \
+  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/short_summary.specific.eukaryota_odb10.${SAMPLE}.txt | \
   grep -v '^#' | perl -pe 's/^\n//' | awk '{print $1}' | tr '\n' '\t')
   echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
 done
 
 
-####
+DATA_DIR=~/lustre/qbt_david_52/tiara/
+OUT_FILE=~/lustre/qbt_david_52/all_reports/tiara_report.txt
 
-DATA_DIR=data/clean/qbt/tiara/
-OUT_FILE=data/clean/qbt/all_reports/tiara_report.txt
-
-for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
+for SAMPLE in $(ls ${DATA_DIR})
 do
-  cat ${DATA_DIR}/log_${SAMPLE} | \
-  grep -e 'archaea' -e 'bacteria' -e 'eukarya' -e 'organelle' -e 'unknown' | \
+  cat ${DATA_DIR}/${SAMPLE} | \
+  grep -e 'archaea' -e 'bacteria' -e 'eukarya' -e 'organelle' -e 'unknown' -e 'prokarya' -e 'mitochondrion' -e 'plastid' | \
   awk -v var=${SAMPLE} '{print var$0}' OFS='\t' \
   >> ${OUT_FILE}
 done
 
-####
 
-DATA_DIR=data/clean/qbt/quast/
-OUT_FILE=data/clean/qbt/all_reports/quast_report.txt
+DATA_DIR=~/lustre/qbt_david_52/quast/
+OUT_FILE=~/lustre/qbt_david_52/all_reports/quast_report.txt
 
-HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'GC' | head -1)
+HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'A' | head -1)
 HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/transposed_report.tsv | head -1)
 
 echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
 
-for SAMPLE in $(ls ${DATA_DIR} | grep '^GC')
+for SAMPLE in $(ls ${DATA_DIR})
 do
   REPORT=$(cat ${DATA_DIR}/${SAMPLE}/transposed_report.tsv | tail -1)
   echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
@@ -658,127 +626,18 @@ done
 Run it interactively as follows: 
 
 ```
-bash 3.3-report_quast_busco_tiara_updated.sh
+bash qbt_david_52_report.sh
 ```  
 
-## 3.4-qbt_summary.R
+## qbt_summary.R
 
 ```
-### Load libraries
-
-library(readr)
-library(tidyverse)
-library(readxl)
-
-getwd()
-#setwd("Desktop/ICM-CSIC/easig_sags/BINNING (SOLA_MAGS_Fran_Latorre)/")
-
-### Main directory
-
-DATA_DIR <- "data/clean/qbt/all_reports/"
-
-### Re-format + clean unknowks from TIARA
-
-tiara <- read_tsv(sprintf("%stiara_report.txt", DATA_DIR), col_names = FALSE)
-
-tiara <- separate(tiara, X2, c("type", "num"))
-
-tiaradf <- as.data.frame(tiara)
-
-vec <- c()
-
-for (x in 1:(nrow(tiaradf)-1)) {
-    
-    if (tiaradf[x,2] ==  tiaradf[x+1,2] && tiaradf[x,1] ==  tiaradf[x+1,1]){
-        tiaradf[x,3] <- as.integer(tiaradf[x,3]) + as.integer(tiaradf[x+1,3])
-        vec <- append(vec, x+1)
-    }
-}
-
-if (length(vec) != 0){
-    tiaraclean <- tiaradf[-vec,]
-} else {
-    tiaraclean <- tiaradf
-}
-
-tiaraclean <- tiaradf[-vec,]
-
-write_tsv(tiaraclean, sprintf("%stiara_report.tsv", DATA_DIR))
-
-
-tiara_new <- read_tsv(sprintf("%stiara_report.tsv", DATA_DIR))
-
-
-data_wide <- spread(tiara_new, type, num)
-
-tiara_perf <- tiara_new %>% mutate(X1 = factor(X1, levels = unique(X1))) %>% spread(type, num)
-
-write_tsv(tiara_perf, sprintf("%stiara_report_GOOD.tsv", DATA_DIR))
-
-
-### Read QUAST, BUSCO & TIARA report files
-
-rm(list = ls())
-
-DATA_DIR <- "data/clean/qbt/all_reports/"
-
-quast <- read_tsv(sprintf("%squast_report.txt", DATA_DIR))
-busco <- read_tsv(sprintf("%sbusco_report.txt", DATA_DIR))
-tiara <- read_tsv(sprintf("%stiara_report_GOOD.tsv", DATA_DIR))
-
-base <- data.frame(matrix(NA, nrow = nrow(quast), ncol = 17))
-
-colnames(base) <- c("Sample", "Mb (>= 0 )", "Mb (> =1k)", "Mb (>= 3kb)", "Mb (>= 5Kb)", "contigs (>= 1Kb)", "contigs (>= 3Kb)", "contigs (>= 5Kb)", "Largest contig", "GC (%)", "N50", "Complete BUSCOs", "Fragmented BUSCOs", "Completeness (%) (out of 255)", "%-bact", "%-euk", "all tiara")
-
-### QUAST 
-
-base$Sample <- quast$Sample
-
-base[2:5] <- round(quast[7:10] / 1000000, 2)
-
-base[6:8] <- quast[4:6]
-
-base$`Largest contig` <- quast$`Largest contig`
-
-base$`GC (%)` <- quast$`GC (%)`
-
-base$N50 <- quast$N50
-
-
-### BUSCO
-
-base$`Complete BUSCOs` <- busco$X5
-
-base$`Fragmented BUSCOs` <- busco$X7
-
-base$`Completeness (%) (out of 255)` <- round(100*(base$`Complete BUSCOs` + base$`Fragmented BUSCOs`)/255, 2)
-
-
-### TIARA
-
-for (i in 1:dim(tiara)[1]){
-  for (j in 1:dim(tiara)[2]){
-    if (is.na(tiara[i,j]) == TRUE){
-      tiara[i,j] = 0
-    }
-  }
-}
-
-base$`all tiara` <- tiara$bacteria + tiara$archaea + tiara$eukarya + tiara$organelle + tiara$unknown
-
-base$`%-bact` <- round(100* tiara$bacteria / base$`all tiara`, 1)
-
-base$`%-euk` <- round(100* tiara$eukarya / base$`all tiara`, 1)
-
-
-### Write final summary table
-
-write_tsv(base, sprintf("%sQBT_summary.tsv", DATA_DIR))
+AQUI PONER EL MAS ACTUALIZADO QUE ARA MATEIX NO SE CUAL ES, PERO LO TENGO YO EN MI PC, mirar el de DAvid, creo queue habia que cambiar par de cosas.
 ```
 
 
 
-# BRAKER
+# BRAKER (unificartlo todo en uno, estandarizarlo)
 
 ## set1-braker_120_0-10Mb.sh
 
