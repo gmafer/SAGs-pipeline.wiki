@@ -65,7 +65,7 @@ Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.
 
 ### Assemble with SPAdes
 
-[2-spades_assembly.sh]()
+[spades_127_sel252.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#spades_127_sel252sh)
 
 Unify forward and reverse sequences in order to obtain the whole genome.
 
@@ -79,18 +79,16 @@ BUSCO (Benchmarking Universal Single-Copy Orthologs): given a database of eukary
 
 Tiara: deep-learning-based approach for the classification of sequences into eukarya, bacteria, archea, organelle...
 
-[3.1-quast_busco_tiara_updated.sh]()
-> (there might be some errors due to updates)
+[QBT_DAVID_52.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_david_52sh)
+
 
 ### Create individual reports for each program.
 
-[3.3-report_quast_busco_tiara_updated.sh]()
-> (there might be some errors due to updates)
-
+[qbt_david_52_report.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_david_52_reportsh)
 
 ## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
 
-[3.4-qbt_summary.R]()
+[qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_summaryr)
 
 # BRAKER
 
