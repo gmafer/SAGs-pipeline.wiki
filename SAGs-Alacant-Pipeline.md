@@ -94,7 +94,7 @@ Tiara: deep-learning-based approach for the classification of sequences into euk
 
 # BRAKER
 
-DOWNLOAD GENEMARK LICENSE http://topaz.gatech.edu/GeneMark/license_download.cgi, gunzip and change name to .gm_key
+DOWNLOAD GENEMARK LICENSE http://topaz.gatech.edu/GeneMark/license_download.cgi, GeneMark-ES/ET/EP+ ver 4.72_lic, gunzip and change name to .gm_key
 
 DOWNLOAD DATABASE 
 ```
