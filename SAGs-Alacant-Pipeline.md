@@ -94,6 +94,13 @@ Tiara: deep-learning-based approach for the classification of sequences into euk
 
 # BRAKER
 
+DOWNLOAD GENEMARK LICENSE http://topaz.gatech.edu/GeneMark/license_download.cgi, gunzip and change name to .gm_key
+
+DOWNLOAD DATABASE 
+```
+wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
+```
+
 First I divided the samples into 4 sets accodrig to size:
 
 [set1-braker_120_0-10Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set1-braker_120_0-10mbsh)
