@@ -945,11 +945,109 @@ rm lustre/tokeep/*
 ## 4.1_2_3-QBT_test_filter1.sh
 
 ```
+#!/bin/bash
+
+#SBATCH --time=00:12:00
+#SBATCH --job-name=QBT
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=24
+#SBATCH --mem=10GB
+#SBATCH --output=data/logs/QBT_filter_%A_%a.out
+#SBATCH --error=data/logs/QBT_filter_%A_%a.err
+#SBATCH --array=201-227%10
+
+SAMPLE=$(cat data/clean/Alacant_SAGs_sel_227.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+
+N=3
+
+#####################################
+
+mkdir -p ~/lustre/qbt_filter${N}/quast/
+
+~/store/quast/metaquast.py \
+ --contig-thresholds 0,1000,3000,5000 \
+ -o ~/lustre/qbt_filter${N}/quast/${SAMPLE} \
+ ~/lustre/filters_clean/filter${N}/${SAMPLE}_filter${N}_clean.fasta
+
+#####################################
+
+module load cesga/2020
+
+mkdir -p ~/lustre/qbt_filter${N}/tiara/
+
+~/.local/bin/tiara \
+ -i ~/lustre/filters_clean/filter${N}/${SAMPLE}_filter${N}_clean.fasta \
+ -o ~/lustre/qbt_filter${N}/tiara/${SAMPLE}
+
+#####################################
+
+module load gcc/system busco/5.3.2
+
+mkdir -p ~/lustre/qbt_filter${N}/busco/
+
+BUSCO_db=eukaryota_odb10
+
+busco \
+ --in ~/lustre/filters_clean/filter${N}/${SAMPLE}_filter${N}_clean.fasta \
+ -o lustre/qbt_filter${N}/busco/${SAMPLE} \
+ -l ${BUSCO_db} \
+ -m genome \
+ --cpu ${SLURM_CPUS_PER_TASK}
 ```
 
 ## 5-QBT_test_filter_report.sh
 
 ```
+#!/bin/sh
+
+N=3
+
+OUT=~/lustre/qbt_filter${N}/all_reports${N}
+
+mkdir -p ${OUT}
+
+
+DATA_DIR=~/lustre/qbt_filter${N}/busco/
+OUT_FILE=${OUT}/busco_report.txt
+
+HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'P' | head -1)
+HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/short_summary.specific.eukaryota_odb10.${HEADERS_SAMPLE}.txt | grep -v '^#' | sed '/^$/d' | grep -v '%' | perl -pe 's/.*\d+\s+//' | tr '\n' '\t')
+
+echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
+
+for SAMPLE in $(ls ${DATA_DIR} | grep P)
+do
+  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/short_summary.specific.eukaryota_odb10.${SAMPLE}.txt | \
+  grep -v '^#' | perl -pe 's/^\n//' | awk '{print $1}' | tr '\n' '\t')
+  echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
+done
+
+
+DATA_DIR=~/lustre/qbt_filter${N}/tiara/
+OUT_FILE=${OUT}/tiara_report.txt
+
+for SAMPLE in $(ls ${DATA_DIR} | grep '^P')
+do
+  cat ${DATA_DIR}/log_${SAMPLE} | \
+  grep -e 'archaea' -e 'bacteria' -e 'eukarya' -e 'organelle' -e 'unknown' -e 'prokarya' -e 'mitochondrion' -e 'plastid' | \
+  awk -v var=${SAMPLE} '{print var$0}' OFS='\t' \
+  >> ${OUT_FILE}
+done
+
+
+DATA_DIR=~/lustre/qbt_filter${N}/quast/
+OUT_FILE=${OUT}/quast_report.txt
+
+HEADERS_SAMPLE=$(ls ${DATA_DIR} | grep 'P' | head -1)
+HEADERS=$(cat ${DATA_DIR}/${HEADERS_SAMPLE}/transposed_report.tsv | head -1)
+
+echo -e "Sample\t${HEADERS}" > ${OUT_FILE}
+
+for SAMPLE in $(ls ${DATA_DIR} | grep '^P')
+do
+  REPORT=$(cat ${DATA_DIR}/${SAMPLE}/transposed_report.tsv | tail -1)
+  echo -e "${SAMPLE}\t${REPORT}" >> ${OUT_FILE}
+done
 ```
 
 # GENE LINK & FINAL-FOLDER 
@@ -957,49 +1055,210 @@ rm lustre/tokeep/*
 ## 1-USE_filter_scaffold_gene_FUNCTION_ARG.sh
 
 ```
+#!/bin/bash
+
+#SBATCH --time=00:01:00
+#SBATCH --job-name=filter3_gene_link
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=1GB
+#SBATCH --output=data/logs/filter3_gene_link_%A_%a.out
+#SBATCH --error=data/logs/filter3_gene_link_%A_%a.err
+#SBATCH --array=201-227%4
+
+module load cesga/system R/4.2.2
+
+
+SAMPLE=$(cat data/clean/Alacant_SAGs_sel_227.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}") #227
+
+
+
+PROC_GTF_FILE=~/lustre/aleix_gtf_process_out/${SAMPLE}_gtf_processed.txt
+
+FILTER3=~/lustre/tables_filter/${SAMPLE}_table6_filter3.tsv
+
+
+OUT_FILE=~/lustre/filter3_scaffold_gene_link/${SAMPLE}
+
+
+
+Rscript scripts/filter3_gene_link/filter_scaffold_gene_FUNCTION_ARG.R ${PROC_GTF_FILE} ${FILTER3} ${OUT_FILE}
 ```
 
 ## filter_scaffold_gene_FUNCTION_ARG.R
 
 ```
+require(readr)
+require(tidyr)
+require(dplyr)
+require(stringr)
+require(gtools)
+
+read_gtf <- function(processed_gtf_file){
+
+    proc_gtf <- read_tsv(processed_gtf_file) %>%
+        select("scaffold" = contig, transcript)
+
+    return(proc_gtf)
+}
+
+
+read_filter3 <- function(filter3){
+
+    f3 <- read_tsv(filter3) %>%
+        select(scaffold)
+
+    return(f3)
+}
+
+create_lj <- function(processed_gtf_file, filter3){
+
+    gtf <- read_gtf(processed_gtf_file)
+
+    f3 <- read_filter3(filter3)
+
+    lj <-left_join(f3, gtf) %>%
+        na.omit() # HAGO NA OMIT PORQUE ENTRARN SCAFFOLDS QUE NO TIENEN GENES, PORQUE ENTRAN DESDE NEW_TIRA O DE FLON, osea que con filter3 me los quedo porque son buenos, pero no me interesan a la hora de pillar genes porque no tiene gen predicted ascoiado.
+
+    return(lj)
+}
+
+args <- commandArgs(trailingOnly = T)
+
+processed_gtf_file <- args[1]
+filter3 <- args[2]
+out_file <- args[3]
+
+final_lj <- create_lj(processed_gtf_file, filter3)
+
+write_tsv(final_lj, sprintf("%s_filter3_scaffold_gene_link.tsv", out_file))
 ```
 
 ## 2-get_gene_list.sh
 
 ```
+OUT=lustre/filter3_gene_lists
+
+mkdir -p ${OUT}
+
+
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+  	awk '{print $2}' lustre/filter3_scaffold_gene_link/${SAMPLE}_filter3_scaffold_gene_link.tsv | tail -n +2 > ${OUT}/${SAMPLE}_filter3_gene_list.txt
+
+done
 ```
 
 ## 3-seqkit_grep.sh
 
 ```
+module load seqkit
+
+OUT=lustre/filter3_genes
+
+mkdir -p ${OUT}
+
+
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+  	seqkit grep -f lustre/filter3_gene_lists/${SAMPLE}_filter3_gene_list.txt store/braker_ALACANT/aa/${SAMPLE}_augustus.hints.aa > ${OUT}/${SAMPLE}_filter3_genes.aa
+
+done
 ```
 
 ## 4-add_sample_to_gene_header.sh
 
 ```
+OUT=lustre/filter3_genes_sample_hdr
+
+mkdir -p ${OUT}
+
+
+SOURCE=lustre/filter3_genes
+
+
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+
+ sed "s/>\(.*\)/>${SAMPLE}_\1/g" ${SOURCE}/${SAMPLE}_filter3_genes.aa > ${OUT}/${SAMPLE}_filter3_genes_hdr.aa
+
+done
 ```
 
 ## 5-seqkit_grep_codingseq.sh
 
 ```
+module load seqkit
+
+OUT=lustre/filter3_codingseq
+
+mkdir -p ${OUT}
+
+
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+  	seqkit grep -f lustre/filter3_gene_lists/${SAMPLE}_filter3_gene_list.txt store/braker_ALACANT/codingseq/${SAMPLE}_augustus.hints.codingseq > ${OUT}/${SAMPLE}_filter3_genes.codingseq
+
+done
 ```
 
 ## 6-add_sample_to_codingseq_header.sh
 
 ```
+OUT=lustre/filter3_codingseq_sample_hdr
+
+mkdir -p ${OUT}
+
+
+SOURCE=lustre/filter3_codingseq
+
+
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+
+ sed "s/>\(.*\)/>${SAMPLE}_\1/g" ${SOURCE}/${SAMPLE}_filter3_genes.codingseq > ${OUT}/${SAMPLE}_filter3_genes_hdr.codingseq
+
+done
 ```
 
 ## 7-build_filter3_folders.sh
 
 ```
+OUT=lustre/filter3_final_folders
+
+
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+  	mkdir -p ${OUT}/${SAMPLE}
+
+
+       	cp lustre/filter3_genes_sample_hdr/${SAMPLE}_filter3_genes_hdr.aa ${OUT}/${SAMPLE}/
+
+       	cp lustre/filter3_codingseq_sample_hdr/${SAMPLE}_filter3_genes_hdr.codingseq ${OUT}/${SAMPLE}/
+
+        cp lustre/filters_clean/filter3/${SAMPLE}_filter3_clean.fasta ${OUT}/${SAMPLE}/${SAMPLE}_filter3_clean_scaffolds.fasta
+
+done
 ```
 
 ## 8-add_gtf_to_final_file.sh
 
 ```
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+
+        cp store/braker_ALACANT/gtf/${SAMPLE}_augustus.hints.gtf store/filter3_final_folders/${SAMPLE}/
+
+done
 ```
 
 ## 9-add_assemblys_to_final_folder.sh
 
 ```
+for SAMPLE in $(cat data/clean/Alacant_SAGs_sel_227.txt)
+do
+
+        cp store/SAGS_Alacant/scaffolds/${SAMPLE}_K127_scaffolds.fasta store/filter3_final_folders/${SAMPLE}/
+
+done
 ```
