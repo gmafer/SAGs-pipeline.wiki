@@ -134,37 +134,37 @@ Once we have gene predictions...
 ***
 # TEST-FILTER
 
-[1-process_leftovers_new_tiara.sh]()
+[1-process_leftovers_new_tiara.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#1-process_leftovers_new_tiarash)
 
-[2-use_kaiju_process_FUNCTIONS_ARG.sh]()
+[2-use_kaiju_process_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#2-use_kaiju_process_functions_argsh)
 
-[kaiju_process_FUNCTIONS_ARG_old_pipe.R]()
+[kaiju_process_FUNCTIONS_ARG_old_pipe.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_functions_arg_old_piper)
 
-[3-seqkit_greps.sh]()
+[3-seqkit_greps.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#3-seqkit_grepssh)
 
-[4.1_2_3-QBT_test_filter1.sh]()
+[4.1_2_3-QBT_test_filter1.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#41_2_3-qbt_test_filter1sh)
 
-[5-QBT_test_filter_report.sh]()
+[5-QBT_test_filter_report.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#5-qbt_test_filter_reportsh)
 
 ***
 # GENE LINK & FINAL-FOLDER 
 
-[1-USE_filter_scaffold_gene_FUNCTION_ARG.sh]()
+[1-USE_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#1-use_filter_scaffold_gene_function_argsh)
 
-[filter_scaffold_gene_FUNCTION_ARG.R]()
+[filter_scaffold_gene_FUNCTION_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#filter_scaffold_gene_function_argr)
 
-[2-get_gene_list.sh]()
+[2-get_gene_list.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#2-get_gene_listsh)
 
-[3-seqkit_grep.sh]()
+[3-seqkit_grep.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#3-seqkit_grepsh)
 
-[4-add_sample_to_gene_header.sh]()
+[4-add_sample_to_gene_header.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#4-add_sample_to_gene_headersh)
 
-[5-seqkit_grep_codingseq.sh]()
+[5-seqkit_grep_codingseq.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#5-seqkit_grep_codingseqsh)
 
-[6-add_sample_to_codingseq_header.sh]()
+[6-add_sample_to_codingseq_header.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#6-add_sample_to_codingseq_headersh)
 
-[7-build_filter3_folders.sh]()
+[7-build_filter3_folders.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#7-build_filter3_folderssh)
 
-[8-add_gtf_to_final_file.sh]()
+[8-add_gtf_to_final_file.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#7-build_filter3_folderssh)
 
-[9-add_assemblys_to_final_folder.sh]()
+[9-add_assemblys_to_final_folder.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#9-add_assemblys_to_final_foldersh)
