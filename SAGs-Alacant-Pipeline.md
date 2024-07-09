@@ -8,27 +8,27 @@
 
 ### Check general statistics of raw files
 
-[0.1-seqkit_stats.sh]()
+[0.1-seqkit_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#01-seqkit_statssh)
 
 
 ### Clean files
 
 Clean reads by trimming adapters.
 
-[0.2-trimgalore.sh]()
+[0.2-trimgalore.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#02-trimgaloresh)
 
 
 ### Check general statistics for clean files
 
 Repeat seqkit for the trimmed reads.
 
-[0.3-seqkit_stats_clean.sh]()
+[0.3-seqkit_stats_clean.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#02-trimgaloresh)
 
 ### Concatenate
 
 In the case of having several repetitions for each SAG, we need to concatenate the files and put reads together.
 
-[0.5-concatenate.sh]()
+[0.5-concatenate.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#05-concatenatesh)
 
 ## 1. mTags pipeline
 
@@ -36,7 +36,7 @@ Check general taxonomy using 18S-V4 fragments (mTags).
 
 ### Extract reads containing 18S-V4 region signal
 
-[1.1-extraction_blast.sh]()
+[1.1-extraction_blast.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#11-extraction_blastsh)
 
 Performs a basic BLAST in order to know what are the sequences we have. Also generates mTAGS, which show the specific sequence of the hits.
 
@@ -49,7 +49,7 @@ Result:
 
 ### Classify them
 
-[1.2-mtags_classification.sh]()
+[1.2-mtags_classification.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#12-mtags_classificationsh)
 
 Generates OTU table. Some additional R scripts are needed in order to clean and sort the table so it becomes more readable and has a better format for later analyses. 
 
@@ -57,7 +57,7 @@ Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.
 
 ### Process OTU table
 
-[1.3-process_OTU.R]() 
+[1.3-process_OTU.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-process_otur) 
 
 > (could 100% be better optimized)
 
