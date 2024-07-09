@@ -976,6 +976,12 @@ seqkit grep -v -f data/clean/remove_prots.txt store/Eukaryota_v9.fa > store/Euka
 
 # POST-BRAKER
 
+
+## 0-KAIJU (marbits)
+
+```
+```
+
 ## 1-eggnog_mapper.sh
 
 ```
