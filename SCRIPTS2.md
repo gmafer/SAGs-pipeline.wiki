@@ -486,7 +486,9 @@ colnames(newdf2) <- c("sample", "mtags", "main_group", "total_group", "purity(%)
 #write_csv(newdf2, "seq2_table_clean_v2.csv")
 ```
 
-## spades_127_sel252.sh (CESGA Ramon, MODIFICAR porque ahora es solo P1_P2)
+## spades_127_sel252.sh 
+
+(CESGA Ramon, MODIFICAR porque ahora es solo P1_P2)
 
 ```
 #!/bin/bash
@@ -522,7 +524,9 @@ spades.py \
  -o ${OUT_DIR}
 ```
 
-## QBT_DAVID_52.sh (en mi CESGA, es el QBT más actual, del 13 de Junio) 
+## QBT_DAVID_52.sh 
+
+(en mi CESGA, es el QBT más actual, del 13 de Junio) 
 
 ```
 #!/bin/bash
