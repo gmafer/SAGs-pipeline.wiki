@@ -6,21 +6,27 @@
 
 ## 0. Preprocessing
 
-### Check general statistics of raw files
+### SeqKit
+Check general statistics of raw files
 
 [0.1-seqkit_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#01-seqkit_statssh)
 
 
-### Clean files
+### Trim Galore
 
-Clean reads by trimming adapters.
+Automatically detects and removes adapter sequences from reads. It supports single-end and paired-end sequencing data.
+Uses Cutadapt for the actual trimming process, ensuring flexibility and reliability.
+
+`--paired` indicates that we have paired-end sequencing data, that is forward and reverse reads. In this line, we just need to indicate whichare the pairs. In our case they are differentiated by R1 and R2 inside the reads name (R1 = forward, R2 = reverse). Notice
+
+`--length` sets the minimum length for retaining reads after trimming. In our case, we put 75.
 
 [0.2-trimgalore.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#02-trimgaloresh)
 
 
 ### Check general statistics for clean files
 
-Repeat seqkit for the trimmed reads.
+Repeat SeqKit for the trimmed reads.
 
 [0.3-seqkit_stats_clean.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#02-trimgaloresh)
 
