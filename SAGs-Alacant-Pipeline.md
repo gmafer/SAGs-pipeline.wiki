@@ -96,15 +96,24 @@ Takes the most important files of Quast, BUSCO, and Tiara and merges them all to
 
 ## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
 
-From the 3 reports, we take what we consider to be the most relevant columns and create on single final report.
+From the 3 reports, we take what we consider to be the most relevant columns and create one single final report.
 
 [qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_summaryr)
 
 # BRAKER
 
-DOWNLOAD GENEMARK LICENSE http://topaz.gatech.edu/GeneMark/license_download.cgi, GeneMark-ES/ET/EP+ ver 4.72_lic, gunzip and change name to .gm_key
+### Important initial steps
 
-DOWNLOAD DATABASE 
+1. Download GeneMark license (GeneMark-ES/ET/EP+ ver 4.72_lic): http://topaz.gatech.edu/GeneMark/license_download.cgi
+2. Send it to your cluster `home` directory via `scp`.
+3. Do `gunzip`.
+4. Rename it to to .gm_key.
+```
+mv <license file> .gm_key
+```
+
+5. DOWNLOAD DATABASE
+
 ```
 wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
 ```
