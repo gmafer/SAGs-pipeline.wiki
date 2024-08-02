@@ -90,9 +90,13 @@ Tiara: a deep-learning-based approach for the classification of sequences into e
 
 ### Create individual reports for each program.
 
+Takes the most important files of Quast, BUSCO, and Tiara and merges them all to create one report for each program.
+
 [qbt_david_52_report.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_david_52_reportsh)
 
 ## R script to summarize all QUAST, BUSCO & Tiara reports into a single report file
+
+From the 3 reports, we take what we consider to be the most relevant columns and create on single final report.
 
 [qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_summaryr)
 
