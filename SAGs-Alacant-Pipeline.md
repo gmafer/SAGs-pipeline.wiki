@@ -108,15 +108,19 @@ From the 3 reports, we take what we consider to be the most relevant columns and
 2. Send it to your cluster `home` directory via `scp`.
 3. Do `gunzip`.
 4. Rename it to to .gm_key.
+
 ```
 mv <license file> .gm_key
 ```
 
-5. DOWNLOAD DATABASE
+5. Download the database for BRAKER.
 
 ```
 wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
 ```
+## Execute BRAKER
+
+(AQUI PONER UN SCRIPT GENERAL)
 
 First I divided the samples into 4 sets according to size:
 
