@@ -24,27 +24,27 @@ Uses Cutadapt for the actual trimming process, ensuring flexibility and reliabil
 [0.2-trimgalore.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#02-trimgaloresh)
 
 
-### Check general statistics for clean files
+### Seqkit Post Trim Galore
 
-Repeat SeqKit for the trimmed reads.
+Just repeat SeqKit but now for the trimmed reads. Check that the trimming has been properly done.
 
 [0.3-seqkit_stats_clean.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#02-trimgaloresh)
 
 ### Concatenate
 
-In the case of having several repetitions for each SAG, we need to concatenate the files and put reads together.
+In the case of having several sequencing repetitions for each SAG, we need to concatenate all reads that should go together.
 
 [0.5-concatenate.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#05-concatenatesh)
 
 ## 1. mTags pipeline
 
-Check general taxonomy using 18S-V4 fragments (mTags).
+Check the general taxonomy of your reads using 18S-V4 fragments (mTags).
 
 ### Extract reads containing 18S-V4 region signal
 
 [1.1-extraction_blast.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#11-extraction_blastsh)
 
-Performs a basic BLAST in order to know what are the sequences we have. Also generates mTAGS, which show the specific sequence of the hits.
+Performs a basic BLAST of your reads against the eukaryotesV4 blast database. Generates mTags, which show the specific sequence of the hits.
 
 Result: 
 -data/clean/extraction_blast/* 
@@ -53,11 +53,11 @@ Result:
 
 -data/clean/mtags/*.mtags.fna = “id code” with its entire sequence
 
-### Classify them
+### Classify mTags
 
 [1.2-mtags_classification.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#12-mtags_classificationsh)
 
-Generates OTU table. Some additional R scripts are needed in order to clean and sort the table so it becomes more readable and has a better format for later analyses. 
+Generates OTU table. Some additional R scripts are needed to clean and sort the table so it becomes more readable and has a better format for later analyses. 
 
 Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.txt
 
@@ -73,7 +73,7 @@ Result: data/clean/mtags/easig_sags_A105_mtags.fasta & easig_sags_A105_otuTable.
 
 [spades_127_sel252.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#spades_127_sel252sh)
 
-Unify forward and reverse sequences in order to obtain the whole genome.
+Unify forward and reverse sequences to obtain the whole genome.
 
 Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
 
@@ -81,9 +81,9 @@ Result: data/clean/assembly/*, inside each sample, find contigs and scaffolds.
 
 QUAST (Quality Assessment Tool for Genome Assemblies): evaluate the quality of the assembly.
 
-BUSCO (Benchmarking Universal Single-Copy Orthologs): given a database of eukaryote genes, search them inside our assemblies. Then computes how many of them were found, and if they were found complete or fragmented.
+BUSCO (Benchmarking Universal Single-Copy Orthologs): given a database of eukaryote genes, BUSCO searches them inside our assemblies. Then computes how many of them were found, and if they were found complete or fragmented.
 
-Tiara: deep-learning-based approach for the classification of sequences into eukarya, bacteria, archea, organelle...
+Tiara: a deep-learning-based approach for the classification of sequences into eukarya, bacteria, archaea, organelle...
 
 [QBT_DAVID_52.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_david_52sh)
 
@@ -105,7 +105,7 @@ DOWNLOAD DATABASE
 wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
 ```
 
-First I divided the samples into 4 sets accodrig to size:
+First I divided the samples into 4 sets according to size:
 
 [set1-braker_120_0-10Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set1-braker_120_0-10mbsh)
 
@@ -115,7 +115,7 @@ First I divided the samples into 4 sets accodrig to size:
 
 [set4-braker_16_40Mb+.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set4-braker_16_40mbsh)
 
-Lot of samples failed, here is the soultion:
+A lot of samples failed, here is the solution:
 (explciar lo del spaln, nuc*prot*, que es loq ue hace el script)
 [ALEIX_BRAKER_Spaln_solution_seqkit_grep_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_braker_spaln_solution_seqkit_grep_removesh)
 
