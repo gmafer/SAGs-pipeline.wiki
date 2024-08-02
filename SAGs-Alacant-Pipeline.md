@@ -120,20 +120,16 @@ wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
 ```
 ## Execute BRAKER
 
-(AQUI PONER UN SCRIPT GENERAL)
+Here is a general ideal script for BRAKER. Notice how in `cd $LUSTRE_SCRATCH` it's changing directory to this `LUSTRE_SCRATCH` kinda limbo space and it will create a folder for each sample. Inside this folder is where all the files (lots of files) will be generated. In the end, if everything is finished well, the most important files (_.aa_, _.codingseq_, _.gtf_, _.log_) will be copied to folders in `lustre`, where they are accessible. 
 
-First I divided the samples into 4 sets according to size:
+[braker_general.sh]()
 
-[set1-braker_120_0-10Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set1-braker_120_0-10mbsh)
+However, it's really common for some samples to fail. In that case, we don't want BRAKER to write things in LUSTRE_SCRATCH because we want to be able to see what is going on. Here is a modified script just for those cases where we don't want to use `LUSTRE_SCRATCH`. It's nothing special, just a script where some lines are commented.
 
-[set2-braker_69_10-20Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set2-braker_69_10-20mbsh)
+[braker_redo.sh]()
 
-[set3-braker_47_20-40Mb.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set3-braker_47_20-40mbsh)
+Notice how the script starts with `N=10`. That's the iteration number. Due to the failures, Aleix Obiol discovered a way to fix the problem. It essentially consists of finding the corrupted _nuc*prot*_ files inside the **Spaln** folder that BRAKER generates. This _nuc*prot*_ file has some numbers that are related to proteins inside the database. With the following script, we can remove those proteins that are being problematic and create a new database without them. So each new database will have its iteration number `N` to be used in the `braker_redo.sh` script.
 
-[set4-braker_16_40Mb+.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#set4-braker_16_40mbsh)
-
-A lot of samples failed, here is the solution:
-(explciar lo del spaln, nuc*prot*, que es loq ue hace el script)
 [ALEIX_BRAKER_Spaln_solution_seqkit_grep_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_braker_spaln_solution_seqkit_grep_removesh)
 
 # POST-BRAKER
