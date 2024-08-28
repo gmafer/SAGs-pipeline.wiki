@@ -136,49 +136,49 @@ Notice how the script starts with `N=10`. That's the iteration number. Due to th
 
 Here is the post-braker pipeline, specially designed and refined for the Leuven SAGs.
 
-[0-tiara.sh]()
+[0-tiara.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#0-tiarash)
 
-[1-eggnog_mapper.sh]()
+[1-eggnog_mapper.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#1-eggnog_mappersh)
 
-[2-clean_eggnog_annotation.sh]()
+[2-clean_eggnog_annotation.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#2-clean_eggnog_annotationsh)
 
-[3-use_ALEIX_get_prediction_stats.sh]()
+[3-use_ALEIX_get_prediction_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#3-use_aleix_get_prediction_statssh)
 
-[ALEIX_get_prediction_stats.R]()
+[ALEIX_get_prediction_stats.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_get_prediction_statsr)
 
-[4-kaiju_faa.sh]()
+[4-kaiju_faa.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#4-kaiju_faash)
 
-[5-grep_C_kaiju.sh]()
+[5-grep_C_kaiju.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#5-grep_c_kaijush)
 
-[6-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh]()
+[6-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#6-use_kaiju_process_table1_functions_argsh)
 
-[kaiju_process_TABLE1_FUNCTIONS_ARG.R]()
+[kaiju_process_TABLE1_FUNCTIONS_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_table1_functions_argr)
 
 ***
 # FILTERS
 
-[7-process_leftovers_new_tiara_leuven.sh]()
+[7-process_leftovers_new_tiara_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_table1_functions_argr)
 
-[8-use_kaiju_process_FUNCTIONS_ARG.sh]()
+[8-use_kaiju_process_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#8-use_kaiju_process_functions_argsh)
 
-[kaiju_process_FUNCTIONS_ARG_old_pipe.R]()
+[kaiju_process_FUNCTIONS_ARG_old_pipe.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_functions_arg_old_piper)
 
-[9-seqkit_greps_leuven.sh]()
+[9-seqkit_greps_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#9-seqkit_greps_leuvensh)
 
-[10-QBT_test_filterx.sh]()
+[10-QBT_test_filterx.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#10-qbt_test_filterxsh)
 
-[11-QB_cleanning.sh]()
+[11-QB_cleanning.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#11-qb_cleanningsh)
 
-[12-QBT_report.sh]()
+[12-QBT_report.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#12-qbt_reportsh)
 
 ***
 # GENE LINK & FINAL-FOLDER 
 
-[13-use_filter_scaffold_gene_FUNCTION_ARG.sh]()
+[13-use_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
 
-[filter_scaffold_gene_FUNCTION_ARG.R]()
+[filter_scaffold_gene_FUNCTION_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
 
-[14-generate_aa+codingseq_hdr.sh]()
+[14-generate_aa+codingseq_hdr.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#14-generate_aacodingseq_hdrsh)
 
-[15-build_leuven_filter3_folders.sh]()
+[15-build_leuven_filter3_folders.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#15-build_leuven_filter3_folderssh)
 
