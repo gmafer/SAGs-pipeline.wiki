@@ -98,7 +98,9 @@ Takes the most important files of Quast, BUSCO, and Tiara and merges them all to
 
 From the 3 reports, we take what we consider to be the most relevant columns and create one single final report.
 
-[qbt_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_summaryr)
+Here I really advise creating a new folder on your computer and downloading the `all_reports/` file from your cluster. Then, execute the following script. Maybe it is more comfortable to execute it line by line in R just to check that everything goes well.  
+
+[qbt_david_52_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_david_52_summaryr)
 
 # BRAKER
 
@@ -132,15 +134,37 @@ Notice how the script starts with `N=10`. That's the iteration number. Due to th
 
 [ALEIX_BRAKER_Spaln_solution_seqkit_grep_remove.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_braker_spaln_solution_seqkit_grep_removesh)
 
-# POST-BRAKER
+# POST-BRAKER pipeline
 
 Here is the post-braker pipeline, specially designed and refined for the Leuven SAGs.
 
+### Initial step - (re-do) Tiara
+
+The first step would be to check that we have tiara information for our SAGs. This step was already done [here](https://github.com/gmafer/SAGs-pipeline/wiki/SAGs-Alacant-Pipeline#post-assembly-statistics-quast-busco--tiara) but I repeat it here with a script that only runs tiara, just in case the results from QBT were removed. Again, this step is not necessary if you already have tiara results. This step is important because we will need Tiara information in the future of this pipeline.
+
 [0-tiara.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#0-tiarash)
+
+# EggNOG-mapper
+
+Here we use EggNOG-mapper for functional annotation of genes. It uses its own database, which contains orthologous groups and functional annotations, to assign functions to sequences based on homology. 
 
 [1-eggnog_mapper.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#1-eggnog_mappersh)
 
+In this script, I create a singular file for each sample. It is inside this file where EggNOG-mapper will create 3 files:
+
+-*.annotations
+-*.hits
+-*.seed_orthologs
+
+All 3 files are interesting but in our case, we only focus on the `.anotations one`. If you open it with Excel you will see a big file with lots of data. Don't worry, in the following steps we will be cleaning and selecting only those rows that are useful to us. 
+
+In particular, the first 5 lines are very annoying, so we can remove them with this script:
+
 [2-clean_eggnog_annotation.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#2-clean_eggnog_annotationsh)
+
+Then, using this script from @aleixop we will clean up the `.gtf` files from **BRAKER** and merge the information we have from **Tiara** and **EggNOG**.
+
+The cleaning of the `.gtf` files is essentially choosing one transcript per gene. Notice how in `.gtf` files we can have more than one transcript for each gene (they are named as _.t1_, _.t2_, _.t3_...)
 
 [3-use_ALEIX_get_prediction_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#3-use_aleix_get_prediction_statssh)
 
