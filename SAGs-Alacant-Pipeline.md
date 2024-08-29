@@ -210,6 +210,10 @@ Again, very simple script: just make sure to input the `grep_C` Kaiju files from
 ***
 # FILTERS
 
+Now we will start with the process of filtering out those scaffolds from our SAG that are considered to be prokaryote. 
+
+The first step ....
+
 [7-process_leftovers_new_tiara_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_table1_functions_argr)
 
 [8-use_kaiju_process_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#8-use_kaiju_process_functions_argsh)
