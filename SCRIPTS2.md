@@ -1681,13 +1681,13 @@ rm ${TK}/*
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=10GB
-#SBATCH --output=data/logs/QBT_filter1_%A_%a.out
-#SBATCH --error=data/logs/QBT_filter1_%A_%a.err
+#SBATCH --output=data/logs/QBT_filterx_%A_%a.out
+#SBATCH --error=data/logs/QBT_filterx_%A_%a.err
 #SBATCH --array=51-74%10
 
 SAMPLE=$(cat data/clean/Leuven_SAGs_sel_74.txt | awk "NR == ${SLURM_ARRAY_TASK_ID}") # 74
 
-N=1
+N=x
 
 #####################################
 
@@ -1765,7 +1765,7 @@ rm -r lustre/qbt_leuven_filter3
 ```
 #!/bin/sh
 
-N=3
+N=x
 
 OUT=~/lustre/qbt_leuven_filter${N}_ess/all_reports${N}
 
