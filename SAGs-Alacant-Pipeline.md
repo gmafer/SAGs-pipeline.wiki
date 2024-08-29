@@ -210,23 +210,54 @@ Again, very simple script: just make sure to input the `grep_C` Kaiju files from
 ***
 # FILTERS
 
-Now we will start with the process of filtering out those scaffolds from our SAG that are considered to be prokaryote. 
+Now we will start with the process of filtering out those scaffolds from our SAG that are considered to be prokaryotes. 
 
-The first step ....
+### Tiara leftovers
+
+The first step would be to find those scaffolds that have Tiara information but BRAKER was not able to predict any genes inside them. We are very sure of Tiara's results so we want to keep these scaffolds, it does not matter what BRAKER says.
 
 [7-process_leftovers_new_tiara_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_table1_functions_argr)
+
+### Filters 
+
+These leftover (lo) scaffolds need to be included inside the tables where we have all the information, so we just add them with their corresponding Tiara information.
+
+The following script will also perform 3 filters:
+
+1. Filter out scaffolds smaller than 1000bp
+2. Filter out those scaffolds larger than 3000bp that are considered by Tiara to be _bacteria_, _archaea_, or _prokarya_.
+3. Filter out scaffolds in the range of 1000-3000bp that have **any** hints (EggNOG & Kaiju instances) of being _eukaryotes_ and have **some** (more than 0) hints of being _prokaryotes_.
+
 
 [8-use_kaiju_process_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#8-use_kaiju_process_functions_argsh)
 
 [kaiju_process_FUNCTIONS_ARG_old_pipe.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_functions_arg_old_piper)
 
+# grep remove
+
+Once we have our 3 filters, we can use `seqkit grep` to grab the names of the selected scaffolds to be kept.
+
 [9-seqkit_greps_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#9-seqkit_greps_leuvensh)
+
+# QBT
+
+Then we can do a QBT analysis (explained before).
+
+Notice the `N=x` variable. Indicate there to which filter (1, 2, or 3) you want to do QBT.
 
 [10-QBT_test_filterx.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#10-qbt_test_filterxsh)
 
+Here is an extra script just to keep the files from QBT that we will be using and remove the rest.
+
 [11-QB_cleanning.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#11-qb_cleanningsh)
 
+And do the reports:
+
 [12-QBT_report.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#12-qbt_reportsh)
+
+Move `all_repotsx` files to a folder in your computer and execute this:
+
+!!!!!!!!!!!!!!!!!!!!!! PONER QBT_LEUVEN_summary_final_filters.R MIRARS IS TIENE NUMERO O NO, YO LO PONDRIA
 
 ***
 # GENE LINK & FINAL-FOLDER 
