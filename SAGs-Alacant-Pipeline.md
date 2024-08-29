@@ -153,10 +153,12 @@ Here we use EggNOG-mapper for functional annotation of genes. It uses its own da
 In this script, I create a singular file for each sample. It is inside this file where EggNOG-mapper will create 3 files:
 
 -*.annotations
+
 -*.hits
+
 -*.seed_orthologs
 
-All 3 files are interesting but in our case, we only focus on the `.anotations one`. If you open it with Excel you will see a big file with lots of data. Don't worry, in the following steps we will be cleaning and selecting only those rows that are useful to us. 
+All 3 files are interesting but in our case, we only focus on the `.anotations` one. If you open it with Excel you will see a big file with lots of data. Don't worry, in the following steps we will be cleaning and selecting only those rows that are useful to us. 
 
 In particular, the first 5 lines are very annoying, so we can remove them with this script:
 
