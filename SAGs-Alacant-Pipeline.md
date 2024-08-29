@@ -166,13 +166,30 @@ In particular, the first 5 lines are very annoying, so we can remove them with t
 
 Then, using this script from @aleixop we will clean up the `.gtf` files from **BRAKER** and merge the information we have from **Tiara** and **EggNOG**.
 
-The cleaning of the `.gtf` files is essentially choosing one transcript per gene. Notice how in `.gtf` files we can have more than one transcript for each gene (they are named as _.t1_, _.t2_, _.t3_...)
+The cleaning of the `.gtf` files is essentially choosing one transcript per gene. Notice how in `.gtf` files we can have more than one transcript for each gene (they are named as _.t1_, _.t2_, _.t3_...) and it becomes really annoying, so with this script we are just keepping longest transcript to make this easier.
 
 [3-use_ALEIX_get_prediction_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#3-use_aleix_get_prediction_statssh)
 
 [ALEIX_get_prediction_stats.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#aleix_get_prediction_statsr)
 
+To add more taxonomic information about each SAG we use Kaiju, which takes our genes from BRAKER and assigns them a taxonomy according to its database. Notice that in CESGA and Marbits the database is already downloaded and placed somewhere. If you don't know where it is, it is highly recommended for you to ask, because the database is huge and it will take too much time to download and will occupy too much space in your cluster.
+
+The script is simple, just provide the location of the genes from **BRAKER** and the location of the database.
+
 [4-kaiju_faa.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#4-kaiju_faash)
+
+The script creates single files for each sample so Kaiju can write its 3 output files:
+
+-*_kaiju_faa.out
+
+-*_kaiju_faa_names.out
+
+-*_kaiju_faa_summary.tsv
+
+We will only need *_kaiju_faa_names.out for this pipeline but the other files can also be useful for other purposes.
+
+
+The next step would be to filter out those rows (genes) from `*_kaiju_faa.out` that ended up unclassified (U), so we only keep those that were classified (C). This step should not be necessary but I encountered problems in R when reading files that started with an unclassified gene.  That is because if the row is U it will only have 3 columns, while if the column is C it has more columns. So if the first line of a file has 3 columns, R will read 3 columns and will understand that the whole table will be 3 columns, but it will not because the C rows have more columns and they will not fit in a table that is already stated to have 3 columns. It is a bit of a messy situation and the only way I found to correct this is to just do this simple filter with `grep`:
 
 [5-grep_C_kaiju.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#5-grep_c_kaijush)
 
