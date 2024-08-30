@@ -1909,17 +1909,12 @@ for (x in seq(1:3)) {
     
 }
 
-
-
-
-
-
 ```
 
 
 # GENE LINK & FINAL-FOLDER
 
-## 13-use_filter_scaffold_gene_FUNCTION_ARG.sh
+## 14-use_filter_scaffold_gene_FUNCTION_ARG.sh
 
 ```
 #!/bin/bash
@@ -2006,7 +2001,7 @@ final_lj <- create_lj(processed_gtf_file, filter3)
 write_tsv(final_lj, sprintf("%s_filter3_scaffold_gene_link.tsv", out_file))
 ```
 
-## 14-generate_aa+codingseq_hdr.sh
+## 15-generate_aa+codingseq_hdr.sh
 
 ```
 module load seqkit
@@ -2050,7 +2045,7 @@ done
 
 ```
 
-## 15-build_leuven_filter3_folders.sh
+## 16-build_leuven_filter3_folders.sh
 
 ```
 OUT=store/LEUVEN_74_filter3_final_folders
