@@ -1,7 +1,3 @@
-# !!!
-# CAMBIAR LINKS POR LOS SCRIPTS QUE CORRESPONDEN EN SCRIPTS2
-# !!!
-
 # SAGs Alacant Pipeline
 
 ## 0. Preprocessing
@@ -17,7 +13,7 @@ Check general statistics of raw files
 Automatically detects and removes adapter sequences from reads. It supports single-end and paired-end sequencing data.
 Uses Cutadapt for the actual trimming process, ensuring flexibility and reliability.
 
-`--paired` indicates that we have paired-end sequencing data, that is forward and reverse reads. In this line, we just need to indicate whichare the pairs. In our case they are differentiated by R1 and R2 inside the reads name (R1 = forward, R2 = reverse). Notice
+`--paired` indicates that we have paired-end sequencing data, that is forward and reverse reads. In this line, we just need to indicate which are the pairs. In our case, they are differentiated by R1 and R2 inside the reads name (R1 = forward, R2 = reverse). Notice
 
 `--length` sets the minimum length for retaining reads after trimming. In our case, we put 75.
 
@@ -98,7 +94,7 @@ Takes the most important files of Quast, BUSCO, and Tiara and merges them all to
 
 From the 3 reports, we take what we consider to be the most relevant columns and create one single final report.
 
-Here I really advise creating a new folder on your computer and downloading the `all_reports/` file from your cluster. Then, execute the following script. Maybe it is more comfortable to execute it line by line in R just to check that everything goes well.  
+Here I advise creating a new folder on your computer and downloading the `all_reports/` file from your cluster. Then, execute the following script. Maybe it is more comfortable to execute it line by line in R just to check that everything goes well.  
 
 [qbt_david_52_summary.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#qbt_david_52_summaryr)
 
@@ -122,7 +118,7 @@ wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
 ```
 ## Execute BRAKER
 
-Here is a general ideal script for BRAKER. Notice how in `cd $LUSTRE_SCRATCH` it's changing directory to this `LUSTRE_SCRATCH` kinda limbo space and it will create a folder for each sample. Inside this folder is where all the files (lots of files) will be generated. In the end, if everything is finished well, the most important files (_.aa_, _.codingseq_, _.gtf_, _.log_) will be copied to folders in `lustre`, where they are accessible. 
+Here is a general ideal script for BRAKER. Notice how in `cd $LUSTRE_SCRATCH` it's changing the directory to this `LUSTRE_SCRATCH` kinda limbo space and it will create a folder for each sample. Inside this folder is where all the files (lots of files) will be generated. In the end, if everything is finished well, the most important files (_.aa_, _.codingseq_, _.gtf_, _.log_) will be copied to folders in `lustre`, where they are accessible. 
 
 [braker_general.sh]()
 
@@ -158,13 +154,13 @@ In this script, I create a singular file for each sample. It is inside this file
 
 -*.seed_orthologs
 
-All 3 files are interesting but in our case, we only focus on the `.anotations` one. If you open it with Excel you will see a big file with lots of data. Don't worry, in the following steps we will be cleaning and selecting only those rows that are useful to us. 
+All 3 files are interesting but in our case, we only focus on the `.anotations` one. If you open it with Excel you will see a big file with lots of data. Don't worry, in the following steps, we will be cleaning and selecting only those rows that are useful to us. 
 
 In particular, the first 5 lines are very annoying, so we can remove them with this script:
 
 [2-clean_eggnog_annotation.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#2-clean_eggnog_annotationsh)
 
-### GTF file cleanning
+### GTF file cleaning
 
 Then, using this script from @aleixop we will clean up the `.gtf` files from **BRAKER** and merge the information we have from **Tiara** and **EggNOG**.
 
@@ -201,7 +197,7 @@ The next step would be to filter out those rows (genes) from `*_kaiju_faa.out` t
 
 The last step in this block will be to merge together the results from the **gtf file processing** step (where we merged gtf & EggNOG) and the result from Kaiju.
 
-Again, very simple script: just make sure to input the `grep_C` Kaiju files from the previous step, and the processed gtf files.
+Again, very simple script: just make sure to input the `grep_C` Kaiju files from the previous step and the processed gtf files.
 
 [6-use_kaiju_process_TABLE1_FUNCTIONS_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#6-use_kaiju_process_table1_functions_argsh)
 
@@ -266,7 +262,7 @@ Move the 3 `all_repotsx` files to a folder in your computer and execute this scr
 
 Finally, the last (optional) step is to create what we call a "final folder" that contains all the most important files generated during the whole pipeline.
 
-The first step just links each scaffold with its set of genes:
+The first step links each scaffold with its set of genes:
 
 [14-use_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
 
@@ -274,7 +270,7 @@ The first step just links each scaffold with its set of genes:
 
 ### Add SAG name to fasta headers
 
-Then, we must ensure that each gene inside the final `.aa` and `.codingseq` files has the name of the SAG before the name of gene, so for posterior analyses we will always have very clear what gene from which SAG we are looking at.
+Then, we must ensure that each gene inside the final `.aa` and `.codingseq` files has the name of the SAG before the name of the gene, so for posterior analyses we will always have very clear what gene from which SAG we are looking at.
 
 [15-generate_aa+codingseq_hdr.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#14-generate_aacodingseq_hdrsh)
 
