@@ -264,19 +264,19 @@ Finally, the last (optional) step is to create what we call a "final folder" tha
 
 The first step links each scaffold with its set of genes:
 
-[14-use_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
+[14-use_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#14-use_filter_scaffold_gene_function_argsh)
 
-[filter_scaffold_gene_FUNCTION_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
+[filter_scaffold_gene_FUNCTION_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#filter_scaffold_gene_function_argr)
 
 ### Add SAG name to fasta headers
 
 Then, we must ensure that each gene inside the final `.aa` and `.codingseq` files has the name of the SAG before the name of the gene, so for posterior analyses we will always have very clear what gene from which SAG we are looking at.
 
-[15-generate_aa+codingseq_hdr.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#14-generate_aacodingseq_hdrsh)
+[15-generate_aa+codingseq_hdr.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#15-generate_aacodingseq_hdrsh)
 
 ### Build the final folders
 
 In the last step, we just create the folders and copy there all the files that we consider to be the most important ones.
  
-[16-build_leuven_filter3_folders.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#15-build_leuven_filter3_folderssh)
+[16-build_leuven_filter3_folders.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#16-build_leuven_filter3_folderssh)
 
