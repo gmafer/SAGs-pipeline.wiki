@@ -255,18 +255,32 @@ And do the reports:
 
 [12-QBT_report.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#12-qbt_reportsh)
 
-Move `all_repotsx` files to a folder in your computer and execute this:
+Move the 3 `all_repotsx` files to a folder in your computer and execute this script in R:
 
-!!!!!!!!!!!!!!!!!!!!!! PONER QBT_LEUVEN_summary_final_filters.R MIRARS IS TIENE NUMERO O NO, YO LO PONDRIA
+[13-QBT_LEUVEN_summary_final_filters.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-qbt_leuven_summary_final_filtersr)
 
 ***
 # GENE LINK & FINAL-FOLDER 
 
-[13-use_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
+### Scaffold-Gene link
+
+Finally, the last (optional) step is to create what we call a "final folder" that contains all the most important files generated during the whole pipeline.
+
+The first step just links each scaffold with its set of genes:
+
+[14-use_filter_scaffold_gene_FUNCTION_ARG.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
 
 [filter_scaffold_gene_FUNCTION_ARG.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#13-use_filter_scaffold_gene_function_argsh)
 
-[14-generate_aa+codingseq_hdr.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#14-generate_aacodingseq_hdrsh)
+### Add SAG name to fasta headers
 
-[15-build_leuven_filter3_folders.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#15-build_leuven_filter3_folderssh)
+Then, we must ensure that each gene inside the final `.aa` and `.codingseq` files has the name of the SAG before the name of gene, so for posterior analyses we will always have very clear what gene from which SAG we are looking at.
+
+[15-generate_aa+codingseq_hdr.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#14-generate_aacodingseq_hdrsh)
+
+### Build the final folders
+
+In the last step, we just create the folders and copy there all the files that we consider to be the most important ones.
+ 
+[16-build_leuven_filter3_folders.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#15-build_leuven_filter3_folderssh)
 
