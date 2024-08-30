@@ -212,7 +212,7 @@ Now we will start with the process of filtering out those scaffolds from our SAG
 
 The first step would be to find those scaffolds that have Tiara information but BRAKER was not able to predict any genes inside them. We are very sure of Tiara's results so we want to keep these scaffolds, it does not matter what BRAKER says.
 
-[7-process_leftovers_new_tiara_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_table1_functions_argr)
+[7-process_leftovers_new_tiara_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#7-process_leftovers_new_tiara_leuvensh)
 
 ### Filters 
 
