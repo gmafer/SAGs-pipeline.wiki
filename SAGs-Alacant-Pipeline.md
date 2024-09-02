@@ -148,11 +148,11 @@ wget  https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/Eukaryota.fa.gz
 
 Here is a general ideal script for **BRAKER**. Notice how in `cd $LUSTRE_SCRATCH` it's changing the directory to this `LUSTRE_SCRATCH` kinda limbo space and it will create a folder for each sample. Inside this folder is where all the files (lots of files) will be generated. In the end, if everything is finished well, the most important files (_.aa_, _.codingseq_, _.gtf_, _.log_) will be copied to folders in `lustre`, where they are accessible. 
 
-[braker_general.sh]()
+[braker_general.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#braker_generalsh)
 
 However, it's really common for some samples to fail. In that case, we don't want **BRAKER** to write things in LUSTRE_SCRATCH because we want to be able to see what is going on. Here is a modified script just for those cases where we don't want to use `LUSTRE_SCRATCH`. It's nothing special, just a script where some lines are commented.
 
-[braker_redo.sh]()
+[braker_redo.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#braker_redosh)
 
 Notice how the script starts with `N=10`. That's the iteration number. Due to the failures, Aleix Obiol discovered a way to fix the problem. It essentially consists of finding the corrupted _nuc\*prot\*_ files inside the **Spaln** folder that **BRAKER** generates. This _nuc\*prot\*_ file has some numbers that are related to proteins inside the database. With the following script, we can remove those proteins that are being problematic and create a new database without them. So each new database will have its iteration number `N` to be used in the `braker_redo.sh` script.
 
@@ -257,13 +257,13 @@ The following script will also perform 3 filters:
 
 [kaiju_process_FUNCTIONS_ARG_old_pipe.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_functions_arg_old_piper)
 
-# grep remove
+### Seqkit grep remove
 
 Once we have our 3 filters, we can use `seqkit grep` to grab the names of the selected scaffolds to be kept.
 
 [9-seqkit_greps_leuven.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#9-seqkit_greps_leuvensh)
 
-# QBT
+### QBT
 
 Then we can do a QBT analysis (explained before).
 
