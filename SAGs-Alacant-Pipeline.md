@@ -1,5 +1,33 @@
 # SAGs Alacant Pipeline
 
+# Important remark
+
+In some scripts, you will see a line like this:
+
+```
+SAMPLE=$(cat <samples file> | awk "NR == ${SLURM_ARRAY_TASK_ID}")
+```
+
+Two important remarks:
+
+1. `<samples file>` refers to a txt file that contains the names of all the samples you want to use in that particular script. In most cases, you will want to run the script with all samples, but in other cases you might select a subset of samples that you are interested in and run the script with those. The file should look like this:
+
+```
+GC1003827_A03
+GC1003827_A05
+GC1003827_A06
+GC1003827_A07
+GC1003827_A10
+GC1003827_A12
+GC1003827_B04
+GC1003827_B05
+GC1003827_B06
+GC1003827_B08
+...
+```
+
+2. The whole line is used to define the variable **"SAMPLE"**. What we are doing is linking each sample inside the `<samples file>` to an array number (defined in `#SBATCH --array=1-x1%x`, inside the script' header). This will run as many "copies" of our script as we define in `x1`, but every copy will have a different name inside the **SAMPLE** variable. So every time **SAMPLE** appears in the script, it will be one of the names inside the `<samples file>`. So if the script is running with array 3, **SAMPLE** will be the name in the third line of the `<samples file>`, _GC1003827_A06_ if we use the previous example.
+
 ## 0. Preprocessing
 
 ### SeqKit
