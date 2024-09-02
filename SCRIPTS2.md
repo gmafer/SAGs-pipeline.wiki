@@ -739,7 +739,7 @@ print(head(base2))
 
 
 
-# BRAKER (unificartlo todo en uno, estandarizarlo)
+# BRAKER
 
 ## braker_general.sh
 
