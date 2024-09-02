@@ -223,7 +223,7 @@ The next step would be to filter out those rows (genes) from `*_kaiju_faa.out` t
 
 ### Merge GTF & EggNOG & Kaiju 
 
-The last step in this block will be to merge together the results from the **gtf file processing** step (where we merged gtf & EggNOG) and the result from Kaiju.
+The last step in this block will be to merge together the results from the [**gtf file processing**](https://github.com/gmafer/SAGs-pipeline/wiki/SAGs-Alacant-Pipeline#gtf-file-cleaning) step (where we merged gtf & EggNOG) and the result from Kaiju.
 
 Again, very simple script: just make sure to input the `grep_C` Kaiju files from the previous step and the processed gtf files.
 
