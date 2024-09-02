@@ -31,7 +31,7 @@ GC1003827_B08
 ## 0. Preprocessing
 
 ### SeqKit
-Check general statistics of raw files
+Checks general statistics of raw files.
 
 [0.1-seqkit_stats.sh](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#01-seqkit_statssh)
 
@@ -257,7 +257,7 @@ The following script will also perform 3 filters:
 
 [kaiju_process_FUNCTIONS_ARG_old_pipe.R](https://github.com/gmafer/SAGs-pipeline/wiki/SCRIPTS2#kaiju_process_functions_arg_old_piper)
 
-### Seqkit grep remove
+### SeqKit grep
 
 Once we have our 3 filters, we can use `seqkit grep` to grab the names of the selected scaffolds to be kept.
 
