@@ -1,5 +1,3 @@
-# SAGs Alacant Pipeline
-
 # Important remark
 
 In some scripts, you will see a line like this:
@@ -27,6 +25,8 @@ GC1003827_B08
 ```
 
 2. The whole line is used to define the variable **"SAMPLE"**. What we are doing is linking each sample inside the `<samples file>` to an array number (defined in `#SBATCH --array=1-x1%x2`, inside the script' header). This will run as many "copies" of our script as we define in `x1` (and will run x2 scripts at the same time), but every copy will have a different name inside the **SAMPLE** variable. So every time **SAMPLE** appears in the script, it will be one of the names inside the `<samples file>`. So if the script is running with array 3, **SAMPLE** will be the name in the third line of the `<samples file>`, _GC1003827_A06_ if we use the previous example.
+
+# SAGs Alacant Pipeline
 
 ## 0. Preprocessing
 
